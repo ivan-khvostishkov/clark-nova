@@ -65,10 +65,14 @@ print, post.
 - **The machine's own keyboard**, not the OS layout: `½ ¼ ¢ @`, `"` on shift-2,
   no separate number pad, no autocorrect, no dead keys.
 - **Swappable type baskets.** The keyboard can be switched, in the About dialog,
-  to one of seven layouts: **Clark Nova** (the original), **US English**,
-  **Dvorak**, **Dvorak left hand**, **Dvorak right hand**, **German** (QWERTZ,
-  with ``^ ´ ` `` as dead keys that strike without moving the carriage) and
-  **Russian** (ЙЦУКЕН). Keys are matched by position, so your physical keyboard
+  to one of eight layouts on its own Layout tab: **Clark Nova** (the original),
+  **US English**, **Dvorak**, **Dvorak left hand**, **Dvorak right hand**,
+  **German** (QWERTZ, with ``^ ´ ` `` as dead keys that strike without moving
+  the carriage), **Russian (ЙЦУКЕН)** and, for fun, **Russian (ЙІУКЕН,
+  pre-1917)** — the typewriter before the spelling reform, with І, Ѣ, Ц and Э
+  in the digit row, and no 1, 3 or 0 (the typist strikes І, З and О for them,
+  as typists did). Its letters follow the period machines; the punctuation on
+  its digit row is a reconstruction. Keys are matched by position, so your physical keyboard
   types the chosen layout whatever your OS is set to, and the sheet stays in the
   platen when you switch, so one page can carry several scripts. The choice is
   remembered, and the space bar carries its name.

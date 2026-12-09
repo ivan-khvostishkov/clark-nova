@@ -250,13 +250,16 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div id="app-version"></div>
 </div>
 <div id="help-tabs" role="tablist">
-<button class="help-tab on" data-tab="typing" role="tab">Typing</button><button class="help-tab" data-tab="aim" role="tab">Aim</button><button class="help-tab" data-tab="paper" role="tab">Paper</button><button class="help-tab" data-tab="typist" role="tab">Typist</button>
+<button class="help-tab on" data-tab="typing" role="tab">Typing</button><button class="help-tab" data-tab="layout" role="tab">Layout</button><button class="help-tab" data-tab="aim" role="tab">Aim</button><button class="help-tab" data-tab="paper" role="tab">Paper</button><button class="help-tab" data-tab="typist" role="tab">Typist</button>
 </div>
 <div class="help-pane on" data-pane="typing">
 <div class="help-sec"><b>Desktop:</b> Type with keyboard &mdash; keys light up. Shift = hold Shift | Lock = Shift+LCtrl | Enter = CR | BS = move left (no erase) | Tab = next stop | RCtrl = margin release | &uarr;&darr; = roll paper | Scroll = zoom | Drag = pan</div>
 <div class="help-sec"><b>Mobile:</b> Tap keys to type | Pinch = zoom | Drag = pan | Hold Shift + tap key = uppercase | &#9650;&#9660; = roll paper</div>
-<div class="help-sec"><b>Keyboard:</b> The type basket the machine carries. Each one puts its own characters on the keys &mdash; on screen and on your physical keyboard alike, by key position, whatever your system layout is &mdash; and the typist strikes only what the basket has. The sheet stays in the platen when you swap, so one page can carry more than one script. On the German basket <b>^ &#180; `</b> are dead keys: they print without moving the carriage, so the next letter lands under the accent.<span class="help-blk"><b>One hand:</b> Dvorak left hand and Dvorak right hand pull the whole alphabet over to one side of the board, the commonest letters onto that hand's home row &mdash; on a phone, all of it within reach of the thumb of the hand that holds it.</span><span class="help-blk" id="layout-pick"></span></div>
 <div class="help-sec"><b>Rules:</b> Characters are permanent (ink). BS moves cursor back for overstriking. Bell at col <span class="hp-bell">63</span>. Margin stop at <span class="hp-stop">71</span> &mdash; press MR to continue. Hard stop at <span class="hp-hard">80</span> (prints in place). Reload = fresh sheet.</div>
+</div>
+<div class="help-pane" data-pane="layout">
+<div class="help-sec"><b>Layout:</b> pick the keyboard the machine carries.<span class="help-blk" id="layout-pick"></span></div>
+<div class="help-sec"><b>Keyboard:</b> Each layout puts its own characters on the keys &mdash; on screen and on your physical keyboard alike, by key position, whatever your system layout is &mdash; and the typist strikes only what the layout has. The sheet stays in the platen when you swap, so one page can carry more than one script. On German, <b>^ &#180; `</b> are dead keys: they print without moving the carriage, so the next letter lands under the accent.<span class="help-blk"><b>One hand:</b> Dvorak left hand and Dvorak right hand pull the whole alphabet over to one side of the board, the commonest letters onto that hand's home row &mdash; on a phone, all of it within reach of the thumb of the hand that holds it.</span><span class="help-blk"><b>Before 1917:</b> Russian (&#1049;&#1030;&#1059;&#1050;&#1045;&#1053;) is the pre-reform typewriter &mdash; &#1030; where &#1062; is now, &#1062; and &#1069; up in the digit row, &#1122; beside &#1063;. It has no 1, 3 or 0: strike &#1030;, &#1047; and &#1054;, as typists did, and the typist does it for you.</span></div>
 </div>
 <div class="help-pane" data-pane="aim">
 <div class="help-sec"><b>Aim:</b> A key only types when the press lands near its centre. A press on the key border, in a gap between keys, or off-centre is a miss and types nothing.<br>After a miss the keyboard pauses for a second, and every further tap restarts that pause &mdash; stop, wait, then carry on.</div>
@@ -523,11 +526,21 @@ const LAYOUTS={
     kRow(KC_Q.slice(0,12),'qwertzuiopü+','QWERTZUIOPÜ*'),
     kRow(KC_A,'asdfghjklöä#','ASDFGHJKLÖÄ\''),
     kRow(KC_Z,'<yxcvbnm,.-','>YXCVBNM;:_')]},
-  ru:{name:'Russian',short:'ЙЦУКЕН',test:'paper/test-page-ru.txt',rows:[
+  ru:{name:'Russian (ЙЦУКЕН)',short:'ЙЦУКЕН',test:'paper/test-page-ru.txt',rows:[
     kRow(KC_TOP,'ё1234567890-=','Ё!"№;%:?*()_+'),
     kRow(KC_Q,'йцукенгшщзхъ\\','ЙЦУКЕНГШЩЗХЪ/'),
     kRow(KC_A.slice(0,11),'фывапролджэ','ФЫВАПРОЛДЖЭ'),
     kRow(KC_Z.slice(1),'ячсмитьбю.','ЯЧСМИТЬБЮ,')]},
+  // The Russian typewriter before the spelling reform of 1918: І where Ц is now,
+  // Ц and Э side by side up in the digit row, Ѣ between Ч and С, and no Ё, Ѳ or
+  // Ѵ. No 1, 3 or 0 either — a typist struck І, З and О for them, and so does
+  // the typist here (AUTO_SUBST). The letters are as the machines had them; the
+  // punctuation on the digit row is a reconstruction.
+  ru_old:{name:'Russian (ЙІУКЕН, pre-1917)',short:'ЙІУКЕН · 1917',test:'paper/test-page-ru-1917.txt',rows:[
+    kRow(KC_TOP.slice(1),'№2456789цэ-=','!";%:?()ЦЭ_+'),
+    kRow(KC_Q.slice(0,12),'йіукенгшщзхъ','ЙІУКЕНГШЩЗХЪ'),
+    kRow(KC_A.slice(0,11),'фывапролдж.','ФЫВАПРОЛДЖ,'),
+    kRow(KC_Z.slice(1),'ячѣсмитьбю','ЯЧѢСМИТЬБЮ')]},
   // Dvorak, 1936: the vowels under the left hand's home row and the commonest
   // consonants under the right, so the hands alternate.
   dvorak:{name:'Dvorak',short:'Dvorak',test:'paper/test-page-dvorak.txt',rows:[
@@ -550,7 +563,7 @@ const LAYOUTS={
     kRow(KC_A.slice(0,11),'78zaehtdck-','&*ZAEHTDCK_'),
     kRow(KC_Z.slice(1),'90x,inwvg\'','()X<INWVG"')]}
 };
-const LAYOUT_ORDER=['clarknova','us','dvorak','dvorak_l','dvorak_r','de','ru'];
+const LAYOUT_ORDER=['clarknova','us','dvorak','dvorak_l','dvorak_r','de','ru','ru_old'];
 const LAYOUT_STORE='clarknova.layout';
 let layoutId='clarknova';
 try{const v=localStorage.getItem(LAYOUT_STORE);if(v&&LAYOUTS[v])layoutId=v;}catch(e){}
@@ -1331,7 +1344,7 @@ function init(){fitFaces();buildKB();layout();updateCursor();loadSamples();updat
 // with Cyrillic text: the Russian slugs then strike in it from the first key.
 Promise.all([
   document.fonts.load('56px "Special Elite"').catch(()=>{}),
-  document.fonts.load('56px "PT Mono"','\u0416\u0436').catch(()=>{})
+  document.fonts.load('56px "PT Mono"','\u0416\u0436\u0462\u0463').catch(()=>{})
 ]).then(init,init);
 
 // === PAPER FEED ===
@@ -1637,7 +1650,10 @@ const AUTO_SUBST={
   '[':'(',']':')','{':'(','}':')','<':'(','>':')',
   '\\':'/','|':'/','^':'*',
   // Letters a basket may lack, struck as the letter a typist would use.
-  '\u00DF':'ss','\u0451':'\u0435','\u0401':'\u0415','\u2116':'No'
+  '\u00DF':'ss','\u0451':'\u0435','\u0401':'\u0415','\u2116':'No',
+  // Digits the pre-reform Russian machine has no slug for, struck as its
+  // typists did: І for one, З for three, О for zero.
+  '1':'\u0406','3':'\u0417','0':'\u041E'
 };
 // Combining accents (from an NFD split) and the dead key that strikes each one.
 const AUTO_DEAD_OF={'\u0301':'\u00B4','\u0300':'`','\u0302':'^'};
