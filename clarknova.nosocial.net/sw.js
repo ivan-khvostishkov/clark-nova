@@ -2,7 +2,7 @@
 // the cache name suffix, so changing it is what makes clients drop the old
 // bundle. The build workflow and the About dialog both read it back from here,
 // so it must stay a plain quoted literal on one line.
-const VERSION = '576';
+const VERSION = '577';
 const CACHE_PREFIX = 'clark-nova-v';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const ASSETS = [
@@ -23,6 +23,18 @@ const ASSETS = [
   '/paper/test-page-de.txt',
   '/paper/test-page-ru.txt',
   '/paper/test-page-ru-1917.txt',
+  '/paper/test-page-sanskrit.txt',
+  '/paper/test-page-cuneiform.txt',
+  '/paper/test-page-egyptian.txt',
+  '/paper/test-page-linear-a.txt',
+  '/paper/test-page-linear-b.txt',
+  '/paper/samples/sanskrit-rigveda.txt',
+  '/paper/samples/sanskrit-gita.txt',
+  '/paper/samples/cuneiform-gilgamesh.txt',
+  '/paper/samples/cuneiform-hammurabi.txt',
+  '/paper/samples/egyptian-offering-formula.txt',
+  '/paper/samples/linear-b-pylos-tripods.txt',
+  '/paper/samples/linear-a-libation.txt',
   '/audio/COMType_Typewriter%20Single%20Strike%201%20DPA4060_PMSFX_CWT.wav',
   '/audio/COMType_Typewriter%20Space%20Spacebar%2066%20DPA4060_PMSFX_CWT.wav',
   '/audio/COMType_Typewriter%20Backspace%2081%20DPA4060_PMSFX_CWT.wav',
@@ -32,7 +44,7 @@ const ASSETS = [
   '/audio/COMType_Typewriter%20Shit%20Press%20Release%2037%20DPA4060_PMSFX_CWT.wav',
   '/audio/COMType_Typewritter%20Roller%20Knob%20Movement%20208%20DPA4060_PMSFX_CWT.wav',
   '/audio/COMType_Typewritter%20Lever%20182%20DPA4060_PMSFX_CWT.wav',
-  'https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&family=PT+Mono&family=EB+Garamond:ital,wght@1,500;1,700&display=swap'
+  'https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&family=PT+Mono&family=Tiro+Devanagari+Sanskrit&family=Noto+Sans+Cuneiform&family=Noto+Sans+Egyptian+Hieroglyphs&family=Noto+Sans+Linear+A&family=Noto+Sans+Linear+B&family=EB+Garamond:ital,wght@1,500;1,700&display=swap'
 ];
 
 self.addEventListener('install', event => {

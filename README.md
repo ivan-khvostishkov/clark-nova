@@ -64,25 +64,38 @@ print, post.
   slight bleed under it.
 - **The machine's own keyboard**, not the OS layout: `½ ¼ ¢ @`, `"` on shift-2,
   no separate number pad, no autocorrect, no dead keys.
-- **Swappable type baskets.** The keyboard can be switched, in the About dialog,
-  to one of eight layouts on its own Layout tab: **Clark Nova** (the original),
+- **Swappable type baskets.** The keyboard can be switched on the Layout tab
+  of the About dialog. Sixteen layouts in three groups. Typewriters: **Clark Nova** (the original),
   **US English**, **Dvorak**, **Dvorak left hand**, **Dvorak right hand**,
   **German** (QWERTZ), **Russian (ЙЦУКЕН)** and, for fun, **Russian (ЙІУКЕН,
   pre-1917)** — the typewriter before the spelling reform, with І, Ѣ, Ц and Э
   in the digit row, and no 1, 3 or 0 (the typist strikes І, З and О for them,
   as typists did). Its letters follow the period machines; the punctuation on
-  its digit row is a reconstruction. Keys are matched by position, so your physical keyboard
+  its digit row is a reconstruction.
+  Ancient scripts, each in its own face: **Sanskrit** (Devanagari, after
+  InScript, with the Vedic signs), **Cuneiform** (by sound: Ca on a consonant's
+  key, Ci or Cu on shift, numerals along the top), **Egyptian Hieroglyphs** (the
+  uniliteral signs on the keys of their sounds, numerals to a million along the
+  top), **Linear A** and **Linear B**. Beyond Unicode, typed by hand only:
+  **Quenya** in the tengwar, **Voynich** (the EVA glyphs, with the bench
+  gallows), and a script in the manner of the **Codex Seraphinianus**. Unicode
+  has no characters for these three, so the machine draws their slugs itself,
+  stroke by stroke, and no text file can hold them.
+  Keys are matched by position, so your physical keyboard
   types the chosen layout whatever your OS is set to, and the sheet stays in the
   platen when you switch, so one page can carry several scripts. The choice is
   remembered. Every key strikes and moves the carriage on; there are no dead
-  keys on any layout.
+  keys on any layout. A Devanagari vowel sign is set over its letter the way a
+  typist would: Backspace, then the sign.
 - **One-handed typing.** The two one-handed Dvorak layouts pull the whole
   alphabet to one side of the board, the commonest letters onto that hand's
   home row. On a phone that puts every letter within reach of the thumb of the
   hand holding it.
-- **Cyrillic type.** Special Elite has no Cyrillic, so Russian strikes in
-  PT Mono, scaled to Special Elite's cap height and set on its baseline so mixed
-  lines stay level.
+- **A face for every script.** Special Elite has only Latin, so Cyrillic
+  strikes in PT Mono and Devanagari in Tiro Devanagari Sanskrit, both scaled to
+  Special Elite's cap height and set on its baseline so mixed lines stay level.
+  Cuneiform, hieroglyphs and Linear A and B strike in the Noto faces, each sign
+  scaled to fill one type cell. Faces are fetched only when something needs them.
 - **Carriage discipline.** Home column 11. Bell at column 63. Right margin stop at
   71, where the carriage refuses to go further until you press margin release.
   Hard stop at column 80, where further strikes print in place. Tab stops every
@@ -138,15 +151,26 @@ typescript, ready to print.
   space — and a tab in the file is one TAB press, because the machine's stops are
   five columns apart. Internal gaps are reproduced the same way, so a table in
   the file stays a table on the page.
-- **The file is matched to the keyboard in the machine.** Each UTF-8 character
-  is struck if the current layout has a key for it. If not, the typist uses the
-  nearest thing the layout does have: brackets become parentheses, an em dash
-  becomes `--`, smart quotes become straight ones, `ß` becomes `ss`. An accented
-  letter the layout has no key for is struck as its bare letter (`é` as `e`). Anything with
-  no sensible stand-in is skipped rather than printed wrong, so Latin text on
-  the Russian keyboard leaves only spaces and punctuation.
+- **The file is matched to everything the machine owns.** Each UTF-8 character
+  is struck if a key on the current layout carries it (and that key lights up);
+  failing that, if a key on any other layout does, or a face carries it though no
+  key does — as if the layout had been swapped for that one character, though the
+  keyboard on screen stays as it is. So a cuneiform file types on the Clark Nova
+  layout, and Latin on the Russian one. Failing all that it strikes the nearest
+  thing (an em dash as `--`, smart quotes as straight ones, an accented letter as
+  its bare one) and skips what has nothing near. The pre-1917 Russian layout
+  keeps its own habit of striking І, З and О for 1, 3 and 0.
+- **Combining marks are typed as a typist would.** A Devanagari vowel sign under
+  or over its letter is struck by backing the carriage up a space first; the
+  short i, which stands before its consonant on the page, is struck first.
 - **A test page per layout** (`paper/test-page*.txt`): every key in both cases
-  and a pangram in the layout's language.
+  and, for the modern ones, a pangram in the layout's language.
+- **From the archive** (`paper/samples/`): real writing in the old scripts, ready
+  for the typist — Rigveda 1.1.1–2 and Bhagavad Gita 1.1 in Devanagari, the
+  first line of Gilgamesh and law 1 of Hammurabi in cuneiform (spelled out
+  syllabically), the Egyptian offering formula, the Pylos tripod tablet Ta 641
+  and Athena from Knossos V 52 in Linear B, and the libation formula of
+  IO Za 2 in Linear A.
 - The **keyboard is locked** while it works and the pad drains from teal to grey.
   Pressing any key takes the machine back — that key stops the typist and types
   nothing. At the bottom of the page it stops on its own.
