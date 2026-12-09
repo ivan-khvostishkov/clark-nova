@@ -927,7 +927,7 @@ const FACE_MAIN={id:'main',fam:'"Special Elite"',fb:'"Courier Prime",monospace',
     [0x2100,0x218F],[0x2190,0x21FF],[0x2200,0x22FF],[0x25A0,0x25FF],[0xA720,0xA7FF],[0xFB00,0xFB06]]};
 const FACES=[
   {id:'drawn',drawn:true,ranges:[[0xF0000,0xF0FFF]]},
-  {id:'cyr',fam:'"PT Mono"',fb:'"Courier Prime",monospace',mode:'cap',ref:'Н',xref:'х',ink:1.2,spread:3,
+  {id:'cyr',fam:'"PT Mono"',fb:'"Courier Prime",monospace',mode:'cap',ref:'Н',xref:'х',ink:true,spread:3,
     ranges:[[0x400,0x52F],[0x1C80,0x1C8F],[0x2DE0,0x2DFF],[0xA640,0xA69F],[0x2116,0x2116]]},
   {id:'deva',fam:'"Tiro Devanagari Sanskrit"',fb:'serif',mode:'cap',ref:'क',
     fill:/[\u0904-\u0939\u093D-\u0940\u0949-\u094C\u0950\u0958-\u0961\u0972-\u097F]/,
@@ -1129,7 +1129,7 @@ function strikeGlyph(ch,cellX,cellY,xOff,yOff){
 // The ink pass. A book face comes off the canvas clean and even; a typewriter
 // slug does not: the ink spreads along the paper's fibres, the ribbon is wetter
 // in one place than the next, the slug is worn in places and the key lands a
-// little harder on one side. So the letter is set a touch bolder and blurred,
+// little harder on one side. So the letter is blurred,
 // and the blur is cut back to a hard edge at a level that wanders: high where
 // the paper took little ink, low where it bled. The wear is the slug's own and
 // the same at every strike; the ribbon and the pressure change each time.
@@ -1157,10 +1157,10 @@ function inkSlug(f,g,ch){
   const c=cvs.getContext('2d',{willReadFrequently:true});
   const text=glyphText(f,ch);
   c.font=faceFont(f,g.px);c.textBaseline='alphabetic';c.textAlign='left';
-  c.fillStyle=c.strokeStyle=ctx.fillStyle;c.lineJoin='round';c.lineWidth=f.ink;
+  c.fillStyle=ctx.fillStyle;
   c.filter='blur(1.1px)';
   c.translate(ox,oy);c.scale(g.sx,1);
-  c.fillText(text,0,0);c.strokeText(text,0,0);
+  c.fillText(text,0,0);
   c.setTransform(1,0,0,1,0,0);
   c.filter='none';
   const im=c.getImageData(0,0,W,H),d=im.data;
@@ -1268,6 +1268,11 @@ function doDown(){
 // - Shift Lock engage: play SOUND_SHIFT
 function handleKeyDown(e){
   if(e.repeat)return;const c=e.code;
+  // Esc closes the Clark Nova dialog, and does nothing else.
+  if(c==='Escape'){
+    const pop=document.getElementById('info-popup');
+    if(pop.style.display!=='none'){pop.style.display='none';e.preventDefault();return;}
+  }
   // The typist holds the keyboard while it works. Any key takes it back — and
   // that key types nothing, so the first thing you press is a stop, never a
   // character landing in the middle of the machine's own line.
