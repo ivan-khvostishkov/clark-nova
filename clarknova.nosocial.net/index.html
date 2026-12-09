@@ -274,7 +274,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-pane" data-pane="typist">
 <div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a <i>.txt</i> file out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so the file comes off the platen as real typescript.<br>It keeps the carriage honest: lines wrap at the right margin and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom of the page it stops on its own.</div>
 <div class="help-sec"><b>Test page:</b> What a typewriter is given when somebody wants to see whether it works &mdash; the machine's name, every key it carries in both cases, and a pangram to read the type off.<span class="help-blk"><button class="help-act" id="type-test">&#9654; Type the test page</button> &mdash; the typist takes the keyboard and types it out from where the carriage stands.</span><span class="help-blk"><a class="help-link" id="test-dl" href="paper/test-page.txt" download>Download test-page.txt</a> &mdash; the plain text file it is typing, to keep as an example of what the typist feeds on.</span></div>
-<div class="help-sec"><b>From the archive:</b> Real writing in the old scripts, as plain text files &mdash; give one to the typist on any layout.<span class="help-blk" id="sample-list"></span></div>
+<div class="help-sec"><b>From the archive:</b> Real writing in the old scripts, as plain text files &mdash; give one to the typist on any layout. Each file holds the script alone, as its scribe wrote it; what it says, in English, is in the <i>about</i> note beside it.<span class="help-blk" id="sample-list"></span></div>
 </div>
 <div class="help-foot">
 <a class="help-donate" href="https://github.com/sponsors/ivan-khvostishkov" target="_blank" rel="noopener"><span class="hd-heart">&hearts;</span> Donate</a>
@@ -906,9 +906,13 @@ function addInkSpeck(cellX,cellY){
 //
 //   main   Special Elite, the machine's own type. Struck as it always was.
 //   cap    a face scaled so its capitals stand as tall as Special Elite's and
-//          set on Special Elite's baseline, so mixed lines stay level: PT Mono
-//          for Cyrillic (Special Elite has none), Tiro for Devanagari, whose
-//          headline then runs at cap height.
+//          set on Special Elite's baseline, so mixed lines stay level: PT
+//          Mono for Cyrillic (Special Elite has none), Tiro for
+//          Devanagari, whose headline then runs at cap height. A face with an
+//          xref also scales its lowercase to Special Elite's x-height, and one
+//          with ink is struck through inkSlug, below, so a clean book face
+//          prints like a typewriter slug. spread is how far past the cell a
+//          wide letter may reach before it is condensed.
 //   fit    pictographic faces — cuneiform, hieroglyphs, Linear A and B. Their
 //          signs vary wildly in shape, so each one is scaled on its own to fill
 //          the type cell without spilling into the next.
@@ -923,9 +927,10 @@ const FACE_MAIN={id:'main',fam:'"Special Elite"',fb:'"Courier Prime",monospace',
     [0x2100,0x218F],[0x2190,0x21FF],[0x2200,0x22FF],[0x25A0,0x25FF],[0xA720,0xA7FF],[0xFB00,0xFB06]]};
 const FACES=[
   {id:'drawn',drawn:true,ranges:[[0xF0000,0xF0FFF]]},
-  {id:'cyr',fam:'"PT Mono"',fb:'"Courier Prime",monospace',mode:'cap',ref:'Н',
+  {id:'cyr',fam:'"PT Mono"',fb:'"Courier Prime",monospace',mode:'cap',ref:'Н',xref:'х',ink:1.2,spread:3,
     ranges:[[0x400,0x52F],[0x1C80,0x1C8F],[0x2DE0,0x2DFF],[0xA640,0xA69F],[0x2116,0x2116]]},
   {id:'deva',fam:'"Tiro Devanagari Sanskrit"',fb:'serif',mode:'cap',ref:'क',
+    fill:/[\u0904-\u0939\u093D-\u0940\u0949-\u094C\u0950\u0958-\u0961\u0972-\u097F]/,
     ranges:[[0x900,0x97F],[0x1CD0,0x1CFF],[0xA8E0,0xA8FF]]},
   {id:'cun',fam:'"Noto Sans Cuneiform"',fb:'sans-serif',mode:'fit',ranges:[[0x12000,0x125AF]]},
   {id:'egy',fam:'"Noto Sans Egyptian Hieroglyphs"',fb:'sans-serif',mode:'fit',ranges:[[0x13000,0x1345F]]},
@@ -941,7 +946,7 @@ function faceFor(ch){
 function faceFont(f,px){return px+'px '+f.fam+','+f.fb;}
 // Measured off the main face once it is in: where its baseline sits below the
 // top of the type, and how tall its capitals are.
-let mainBaseline=0,capPx=38;
+let mainBaseline=0,capPx=38,xPx=27;
 const mctx=document.createElement('canvas').getContext('2d');
 function fitFaces(){
   mctx.textBaseline='top';mctx.font=faceFont(FACE_MAIN,TYPE_PX);
@@ -952,14 +957,38 @@ function fitFaces(){
   mainBaseline=m.actualBoundingBoxDescent||0;
   const capH=(m.actualBoundingBoxDescent||0)+(m.actualBoundingBoxAscent||0);
   if(capH>0)capPx=capH;
+  mctx.textBaseline='alphabetic';
+  const xa=mctx.measureText('x').actualBoundingBoxAscent||0;
+  if(xa>0)xPx=xa;
   if(!(mainBaseline>0))mainBaseline=Math.round(TYPE_PX*0.7);
   FACES.forEach(f=>{if(f.mode==='cap')fitCapFace(f);});
   glyphFit.clear();
+}
+// Where a face's headline runs and how thick it is, read off the left stem of
+// its reference letter at 100 px: the first run of ink down from the top.
+function measureHead(f){
+  const c=document.createElement('canvas');c.width=120;c.height=140;
+  const g=c.getContext('2d',{willReadFrequently:true});
+  g.font=faceFont(f,100);g.textBaseline='alphabetic';g.fillStyle='#000';
+  const base=110;
+  g.fillText(f.ref,10,base);
+  const m=g.measureText(f.ref);
+  const col=Math.round(10+(m.actualBoundingBoxRight||50)*0.08);
+  const d=g.getImageData(col,0,1,140).data;
+  let top=-1,bot=-1;
+  for(let y=0;y<140;y++){const on=d[y*4+3]>128;if(on&&top<0)top=y;if(!on&&top>=0){bot=y;break;}}
+  if(top<0||bot<0)return null;
+  return{top:base-top,h:bot-top};
 }
 function fitCapFace(f){
   mctx.textBaseline='alphabetic';mctx.font=faceFont(f,100);
   const a=mctx.measureText(f.ref).actualBoundingBoxAscent||0;
   f.px=a>0?Math.round(100*capPx/a*10)/10:TYPE_PX;
+  if(f.fill)f.head=measureHead(f);
+  if(f.xref){
+    const x=mctx.measureText(f.xref).actualBoundingBoxAscent||0;
+    f.xpx=x>0?Math.round(100*xPx/x*10)/10:f.px;
+  }
 }
 // Fetching faces. Asked for with the very characters that need them, so the
 // browser fetches exactly the cuts that hold them; the promise settles either
@@ -973,7 +1002,7 @@ function loadFacesFor(text){
     byFace.set(f,(byFace.get(f)||'')+ch);
   }
   return Promise.all([...byFace].map(([f,chars])=>
-    document.fonts.load(TYPE_PX+'px '+f.fam,chars).catch(()=>{}).then(()=>{
+    document.fonts.load(faceFont(f,TYPE_PX),chars).catch(()=>{}).then(()=>{
       if(f.mode==='cap')fitCapFace(f);
       glyphFit.clear();
     })));
@@ -1008,7 +1037,8 @@ function fitGlyph(f,ch){
   let g=glyphFit.get(key);
   if(g)return g;
   mctx.textBaseline='alphabetic';
-  let px=f.px||100;
+  // A lowercase letter of a face with an xref is sized by its x-height.
+  let px=(f.xpx&&ch!==ch.toUpperCase())?f.xpx:(f.px||100);
   mctx.font=faceFont(f,px);
   let m=mctx.measureText(ch);
   const w=(m.actualBoundingBoxLeft||0)+(m.actualBoundingBoxRight||0);
@@ -1017,14 +1047,32 @@ function fitGlyph(f,ch){
     const boxW=CELL_W-3,boxH=capPx*1.3;
     const k=Math.min(w>0?boxW/w:1,h>0?boxH/h:1);
     px=Math.max(8,px*k);
-  }else if(w>CELL_W+2){
-    // A cap-height letter too wide for the cell (Ш, Ж, म) is narrowed to fit
-    // rather than run into its neighbours.
-    px=px*(CELL_W+2)/w;
   }
+  // A cap-mode letter too wide for the cell (Ш, Ю, म) is condensed to fit, as
+  // a typewriter's own wide letters are, keeping its full height rather than
+  // shrinking whole beside its neighbours.
+  let sx=1,fill=false;
+  const room=CELL_W+(f.spread||2);
+  // The no-break space a dependent sign is carried on has a width of its own,
+  // which is not the sign's: it is taken off, and the sign set back by it.
+  const carry=ch[0]==='\u00A0'?mctx.measureText('\u00A0').width:0;
+  const adv=m.width-carry;
+  if(f.fill&&f.fill.test(ch)&&adv>0){
+    // A Devanagari letter is cut to the full width of the slug, as on a Hindi
+    // typewriter: its headline then runs from one edge of the cell to the
+    // other and joins the next letter's, so a word reads as one line.
+    // A sign whose hook runs well past its own advance (ि, whose hook belongs
+    // over the next letter) is fitted by its ink instead, so the hook stays in
+    // its cell.
+    // A narrow sign (ा ी ो) is not stretched past a third: its stem would
+    // come out heavy. The headline is ruled across the whole cell instead
+    // (see strikeGlyph), so it still joins its neighbours.
+    if((m.actualBoundingBoxRight||0)-(carry+adv)>0.3*adv){sx=Math.min(1.35,(CELL_W+1)/w);fill='ink';}
+    else{sx=Math.max(0.75,Math.min(1.35,(CELL_W+1)/adv));fill=true;}
+  }else if(f.mode==='cap'&&w>room)sx=room/w;
   mctx.font=faceFont(f,px);
   m=mctx.measureText(ch);
-  g={px:px,left:m.actualBoundingBoxLeft||0,right:m.actualBoundingBoxRight||0,
+  g={px:px,sx:sx,fill:fill,carry:carry*sx,adv:adv*sx,left:(m.actualBoundingBoxLeft||0)*sx,right:(m.actualBoundingBoxRight||0)*sx,
      asc:m.actualBoundingBoxAscent||0,desc:m.actualBoundingBoxDescent||0};
   glyphFit.set(key,g);
   return g;
@@ -1058,12 +1106,79 @@ function strikeGlyph(ch,cellX,cellY,xOff,yOff){
   ctx.font=faceFont(f,g.px);ctx.textBaseline='alphabetic';ctx.textAlign='left';
   // Centred on its ink, not on its advance: a combining mark has no advance of
   // its own, and a hieroglyph's ink is rarely centred in its box.
-  const x=cellX+CELL_W/2+(g.left-g.right)/2;
+  // Centred on its ink, or a full-width Devanagari letter on its advance.
+  const x=g.fill===true?cellX+CELL_W/2-g.adv/2-g.carry:cellX+CELL_W/2+(g.left-g.right)/2;
   let y=baseY;
   // Pictographs are centred on the middle of the capitals rather than stood on
   // the line, which is how a sign of any shape sits best among letters.
   if(f.mode==='fit')y=baseY-capPx/2+(g.asc-g.desc)/2;
+  if(f.ink){
+    const s=inkSlug(f,g,ch);
+    ctx.drawImage(s.cvs,x-s.ox,y-s.oy);
+    return;
+  }
+  if(g.fill&&f.head)ctx.fillRect(cellX-0.5,y-f.head.top*g.px/100,CELL_W+1,f.head.h*g.px/100);
+  if(g.sx!==1){
+    ctx.save();ctx.translate(x,y);ctx.scale(g.sx,1);
+    ctx.fillText(glyphText(f,ch),0,0);
+    ctx.restore();
+    return;
+  }
   ctx.fillText(glyphText(f,ch),x,y);
+}
+// The ink pass. A book face comes off the canvas clean and even; a typewriter
+// slug does not: the ink spreads along the paper's fibres, the ribbon is wetter
+// in one place than the next, the slug is worn in places and the key lands a
+// little harder on one side. So the letter is set a touch bolder and blurred,
+// and the blur is cut back to a hard edge at a level that wanders: high where
+// the paper took little ink, low where it bled. The wear is the slug's own and
+// the same at every strike; the ribbon and the pressure change each time.
+// Both passes of one keystroke (bleed and crisp) share one impression.
+function inkHash(x,y,s){
+  let n=(x*374761393+y*668265263+s*982451653)|0;
+  n=Math.imul(n^(n>>>13),1274126177);
+  return((n^(n>>>16))>>>0)/4294967296;
+}
+function inkNoise(x,y,s,sc){
+  const fx=x/sc,fy=y/sc,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy;
+  const a=inkHash(ix,iy,s),b=inkHash(ix+1,iy,s),c=inkHash(ix,iy+1,s),d=inkHash(ix+1,iy+1,s);
+  const u=tx*tx*(3-2*tx),v=ty*ty*(3-2*ty);
+  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
+}
+let inkKeystroke=0;
+const inkLast={key:null,slug:null};
+function inkSlug(f,g,ch){
+  const key=inkKeystroke+'|'+ch;
+  if(inkLast.key===key)return inkLast.slug;
+  const pad=6;
+  const W=Math.ceil(g.left+g.right+2*pad),H=Math.ceil(g.asc+g.desc+2*pad);
+  const ox=g.left+pad,oy=g.asc+pad;
+  const cvs=document.createElement('canvas');cvs.width=W;cvs.height=H;
+  const c=cvs.getContext('2d',{willReadFrequently:true});
+  const text=glyphText(f,ch);
+  c.font=faceFont(f,g.px);c.textBaseline='alphabetic';c.textAlign='left';
+  c.fillStyle=c.strokeStyle=ctx.fillStyle;c.lineJoin='round';c.lineWidth=f.ink;
+  c.filter='blur(1.1px)';
+  c.translate(ox,oy);c.scale(g.sx,1);
+  c.fillText(text,0,0);c.strokeText(text,0,0);
+  c.setTransform(1,0,0,1,0,0);
+  c.filter='none';
+  const im=c.getImageData(0,0,W,H),d=im.data;
+  const wear=ch.codePointAt(0),ribbon=(Math.random()*1e6)|0;
+  const tilt=(Math.random()-0.5)*0.35;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=(y*W+x)*4+3,a=d[i]/255;
+    if(!a)continue;
+    const t=0.42+(inkNoise(x,y,wear,2.5)-0.5)*0.34+(inkNoise(x,y,ribbon,1.3)-0.5)*0.18;
+    let v=Math.min(1,Math.max(0,(a-t)/0.16+0.5));
+    v*=0.80+0.20*inkNoise(x,y,ribbon+11,3.5);
+    if(inkNoise(x,y,wear+5,1.8)>0.83)v*=0.45;
+    v*=1+tilt*(x/W-0.5)*2;
+    d[i]=Math.max(0,Math.min(255,v*255));
+  }
+  c.putImageData(im,0,0);
+  inkLast.key=key;inkLast.slug={cvs,ox,oy};
+  return inkLast.slug;
 }
 // Set while a layout's faces are being fetched, so a key struck in that moment
 // does not print in a fallback face.
@@ -1081,6 +1196,7 @@ function typeCharacter(ch){
   // so they print two pixels lower. Every other character is untouched.
   const lowChars={"'":2,'"':2};
   const yOff=11+(lowChars[ch]||0);
+  inkKeystroke++;
   ctx.save();
   ctx.shadowColor=INK_BLEED;
   ctx.shadowBlur=1.2;
@@ -1702,8 +1818,8 @@ function init(){fitFaces();buildKB();layout();updateCursor();loadSamples();updat
   window.addEventListener('resize',()=>{layout();updateCursor();});
 }
 // Wait for Special Elite font to fully load before enabling typing
-// PT Mono comes in its Cyrillic cut only, by unicode-range, so it is asked for
-// with Cyrillic text: the Russian slugs then strike in it from the first key.
+// PT Mono is fetched by unicode-range, so it is asked for with Cyrillic
+// text: the Russian slugs then strike in it from the first key.
 Promise.all([
   document.fonts.load('56px "Special Elite"').catch(()=>{}),
   document.fonts.load('56px "PT Mono"','\u0416\u0436\u0462\u0463').catch(()=>{})
@@ -2341,7 +2457,7 @@ const SAMPLES=[
   ['paper/samples/sanskrit-gita.txt','Bhagavad Gita 1.1 \u2014 Sanskrit'],
   ['paper/samples/cuneiform-gilgamesh.txt','Gilgamesh I.1 \u2014 Akkadian cuneiform'],
   ['paper/samples/cuneiform-hammurabi.txt','Code of Hammurabi \u00A71 \u2014 cuneiform'],
-  ['paper/samples/egyptian-offering-formula.txt','The offering formula \u2014 hieroglyphs'],
+  ['paper/samples/egyptian-book-of-the-dead-ani.txt','Book of the Dead of Ani \u2014 hieroglyphs'],
   ['paper/samples/linear-b-pylos-tripods.txt','Pylos tripod tablet \u2014 Linear B'],
   ['paper/samples/linear-a-libation.txt','Libation formula \u2014 Linear A']];
 (function(){
@@ -2358,7 +2474,12 @@ const SAMPLES=[
     });
     const a=document.createElement('a');a.className='help-link';a.href=path;a.download='';
     a.textContent=path.slice(path.lastIndexOf('/')+1);
+    // The sample holds the script alone; what it is, in English, is in a
+    // note beside it.
+    const n=document.createElement('a');n.className='help-link';n.href=path.replace(/\.txt$/,'.about.txt');
+    n.target='_blank';n.rel='noopener';n.textContent='about';
     row.appendChild(b);row.appendChild(document.createTextNode(' \u2014 '));row.appendChild(a);
+    row.appendChild(document.createTextNode(' \u00B7 '));row.appendChild(n);
     list.appendChild(row);
   });
 })();

@@ -1,0 +1,12 @@
+Rigveda, mandala 1, hymn 1, verses 1-2 -- to Agni
+agnim ile purohitam yajnasya devam rtvijam |
+hotaram ratnadhatamam ||
+agnih purvebhir rshibhir idyo nutanair uta |
+sa devam eha vakshati ||
+"I praise Agni, the household priest, god and minister of
+the sacrifice, the invoker, richest bestower of treasure.
+Agni, worthy of praise by the seers of old and by the new,
+shall bring the gods here."
+
+The file sanskrit-rigveda.txt holds only the script itself, as a
+scribe would have written it: give it to the typist.

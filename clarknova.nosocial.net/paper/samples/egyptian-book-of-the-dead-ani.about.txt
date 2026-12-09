@@ -1,0 +1,12 @@
+Book of the Dead, Papyrus of Ani (BM EA 10470), plate 1:
+the hymn to Ra that opens the scroll.
+dwA Ra xft wbn.f m Axt iAbtt nt pt /
+jn Wsir sS Htp-nTr n nTrw nbw Jnj Dd.f /
+jnD Hr.k jj m xprj xprj qmA nTrw
+"Adoration of Ra when he rises in the eastern horizon of
+heaven, by Osiris, the scribe of the divine offerings of all
+the gods, Ani, who says: Homage to thee, who comest as
+Khepri, Khepri, creator of the gods."
+
+The file egyptian-book-of-the-dead-ani.txt holds only the script itself, as a
+scribe would have written it: give it to the typist.

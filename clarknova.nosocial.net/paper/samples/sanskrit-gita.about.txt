@@ -1,0 +1,10 @@
+Bhagavad Gita 1.1 -- Dhritarashtra asks Sanjaya
+dhrtarashtra uvaca |
+dharmakshetre kurukshetre samaveta yuyutsavah |
+mamakah pandavas caiva kim akurvata sanjaya ||
+"Dhritarashtra said: On the field of dharma, the field of
+the Kurus, gathered together and eager to fight, what did
+my sons and the sons of Pandu do, Sanjaya?"
+
+The file sanskrit-gita.txt holds only the script itself, as a
+scribe would have written it: give it to the typist.

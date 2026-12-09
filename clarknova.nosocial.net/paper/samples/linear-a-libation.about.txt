@@ -1,0 +1,7 @@
+Linear A, libation formula, Iouktas stone ladle IO Za 2
+a-ta-i-*301-wa-ja ja-di-ki-tu ja-sa-sa-ra-me
+u-na-ka-na-si i-pi-na-ma si-ru-te
+(undeciphered: read with the Linear B sound values)
+
+The file linear-a-libation.txt holds only the script itself, as a
+scribe would have written it: give it to the typist.

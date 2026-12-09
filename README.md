@@ -92,8 +92,12 @@ print, post.
   home row. On a phone that puts every letter within reach of the thumb of the
   hand holding it.
 - **A face for every script.** Special Elite has only Latin, so Cyrillic
-  strikes in PT Mono and Devanagari in Tiro Devanagari Sanskrit, both scaled to
-  Special Elite's cap height and set on its baseline so mixed lines stay level.
+  strikes in PT Mono and Devanagari in Tiro Devanagari Sanskrit, both
+  scaled to Special Elite's cap height and set on its baseline so mixed lines
+  stay level. No free typewriter face has Cyrillic, so the Cyrillic slugs are
+  inked on the way to the paper: set a touch bold, spread along the fibres,
+  mottled by the ribbon and worn in the same spots at every strike, like a real
+  slug.
   Cuneiform, hieroglyphs and Linear A and B strike in the Noto faces, each sign
   scaled to fill one type cell. Faces are fetched only when something needs them.
 - **Carriage discipline.** Home column 11. Bell at column 63. Right margin stop at
@@ -168,9 +172,12 @@ typescript, ready to print.
 - **From the archive** (`paper/samples/`): real writing in the old scripts, ready
   for the typist — Rigveda 1.1.1–2 and Bhagavad Gita 1.1 in Devanagari, the
   first line of Gilgamesh and law 1 of Hammurabi in cuneiform (spelled out
-  syllabically), the Egyptian offering formula, the Pylos tripod tablet Ta 641
+  syllabically), the opening of the hymn to Ra from the Book of the Dead of
+  Ani, the Pylos tripod tablet Ta 641
   and Athena from Knossos V 52 in Linear B, and the libation formula of
-  IO Za 2 in Linear A.
+  IO Za 2 in Linear A. Each sample holds the script alone, as its scribe
+  wrote it, so the typist strikes nothing but the old signs; its source,
+  transliteration and translation are in a `.about.txt` note beside it.
 - The **keyboard is locked** while it works and the pad drains from teal to grey.
   Pressing any key takes the machine back — that key stops the typist and types
   nothing. At the bottom of the page it stops on its own.
