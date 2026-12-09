@@ -2,7 +2,7 @@
 // the cache name suffix, so changing it is what makes clients drop the old
 // bundle. The build workflow and the About dialog both read it back from here,
 // so it must stay a plain quoted literal on one line.
-const VERSION = '581';
+const VERSION = '582';
 const CACHE_PREFIX = 'clark-nova-v';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const ASSETS = [
@@ -42,6 +42,8 @@ const ASSETS = [
   '/paper/samples/cuneiform-hammurabi.about.txt',
   '/paper/samples/greek-iliad.txt',
   '/paper/samples/greek-iliad.about.txt',
+  '/paper/samples/greek-revelation.txt',
+  '/paper/samples/greek-revelation.about.txt',
   '/paper/samples/hebrew-genesis.txt',
   '/paper/samples/hebrew-genesis.about.txt',
   '/paper/samples/arabic-fatiha.txt',

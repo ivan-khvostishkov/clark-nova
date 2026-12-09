@@ -1,0 +1,23 @@
+The Revelation of John (the Apocalypse), in the Greek it was
+written in: 13:18 and 21:19-20, after the critical text
+(Westcott-Hort, Nestle-Aland). The New Testament was written
+in Koine Greek, not Hebrew. The oldest copies are in capitals
+without accents and often write the number as the letters
+chi-xi-stigma; one papyrus (P.Oxy. 4499) reads 616.
+
+13:18 Hode he sophia estin ...
+"This calls for wisdom: let the one who has understanding
+reckon the number of the beast, for it is the number of a
+man; and his number is six hundred and sixty-six."
+
+21:19-20 hoi themelioi tou teichous ...
+"The foundations of the wall of the city were adorned with
+every kind of precious stone: the first foundation jasper,
+the second sapphire, the third chalcedony, the fourth
+emerald, the fifth sardonyx, the sixth carnelian (sardius),
+the seventh chrysolite, the eighth beryl, the ninth topaz,
+the tenth chrysoprase, the eleventh jacinth, the twelfth
+amethyst."
+
+The file greek-revelation.txt holds only the script itself,
+as a scribe would have written it: give it to the typist.

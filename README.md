@@ -190,7 +190,9 @@ typescript, ready to print.
   syllabically), the opening of the hymn to Ra from the Book of the Dead of
   Ani, the Pylos tripod tablet Ta 641
   and Athena from Knossos V 52 in Linear B, and the libation formula of
-  IO Za 2 in Linear A, the opening of the Iliad in polytonic Greek, Genesis
+  IO Za 2 in Linear A, the opening of the Iliad in polytonic Greek, the number of
+  the beast (666) and the twelve foundation stones from the Revelation of John
+  in its original Greek, Genesis
   1:1-3 with the Hebrew vowel points, al-Fatiha in Arabic, and the first
   stanza of Rustaveli's The Knight in the Panther's Skin in Georgian. Each sample holds the script alone, as its scribe
   wrote it, so the typist strikes nothing but the old signs; its source,
