@@ -3,5 +3,7 @@ tablet I, line 1
 sha na-ag-ba i-mu-ru ish-di ma-a-ti
 "He who saw the Deep, the foundation of the land"
 
-The file cuneiform-gilgamesh.txt holds only the script itself, as a
-scribe would have written it: give it to the typist.
+How it is written: the signs run on with no spaces between the
+words, as on the clay.
+
+The file cuneiform-gilgamesh.txt holds only the script: give it to the typist.

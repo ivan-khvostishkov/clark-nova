@@ -1,13 +1,14 @@
-Genesis 1:1-3, Hebrew with vowel points (niqqud), after the
-Masoretic text; verse 2 is set on two lines.
+Genesis 1:1-3, after the Masoretic text.
 bereshit bara elohim et hashamayim ve'et ha'arets ...
 "In the beginning God created the heaven and the earth. And
 the earth was without form, and void; and darkness was upon
 the face of the deep. And the Spirit of God moved upon the
 face of the waters. And God said, Let there be light: and
 there was light."
-The points are struck as a typist strikes them: the letter,
-then backspace and each point over it.
 
-The file hebrew-genesis.txt holds only the script itself, as a
-scribe would have written it: give it to the typist.
+How it is written: consonants only, as in the scrolls and the
+Torah scroll still read today -- no vowel points, cantillation
+marks or verse-end marks; the words are spaced and the final
+letter forms kept, the text runs on and breaks between words.
+
+The file hebrew-genesis.txt holds only the script: give it to the typist.

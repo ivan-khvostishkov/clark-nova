@@ -190,12 +190,16 @@ typescript, ready to print.
   syllabically), the opening of the hymn to Ra from the Book of the Dead of
   Ani, the Pylos tripod tablet Ta 641
   and Athena from Knossos V 52 in Linear B, and the libation formula of
-  IO Za 2 in Linear A, the opening of the Iliad in polytonic Greek, the number of
+  IO Za 2 in Linear A, the opening of the Iliad in Greek, the number of
   the beast (666) and the twelve foundation stones from the Revelation of John
   in its original Greek, Genesis
-  1:1-3 with the Hebrew vowel points, al-Fatiha in Arabic, and the first
-  stanza of Rustaveli's The Knight in the Panther's Skin in Georgian. Each sample holds the script alone, as its scribe
-  wrote it, so the typist strikes nothing but the old signs; its source,
+  1:1-3 in Hebrew, al-Fatiha in Arabic, and the first
+  stanza of Rustaveli's The Knight in the Panther's Skin in Georgian. Each sample is written
+  the way the manuscripts and inscriptions write it — Greek in capitals with no
+  spaces or accents, Hebrew without vowel points, the Fatiha in the old
+  consonant skeleton without dots, Sanskrit and cuneiform with no spaces, words
+  divided by the marks the scribes used — and holds the script alone, so the
+  typist strikes nothing but the old signs; its source,
   transliteration and translation are in a `.about.txt` note beside it.
 - The **keyboard is locked** while it works and the pad drains from teal to grey.
   Pressing any key takes the machine back — that key stops the typist and types

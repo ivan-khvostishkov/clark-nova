@@ -1,9 +1,8 @@
 The Revelation of John (the Apocalypse), in the Greek it was
 written in: 13:18 and 21:19-20, after the critical text
 (Westcott-Hort, Nestle-Aland). The New Testament was written
-in Koine Greek, not Hebrew. The oldest copies are in capitals
-without accents and often write the number as the letters
-chi-xi-stigma; one papyrus (P.Oxy. 4499) reads 616.
+in Koine Greek, not Hebrew. One papyrus (P.Oxy. 4499)
+reads 616 for the number.
 
 13:18 Hode he sophia estin ...
 "This calls for wisdom: let the one who has understanding
@@ -19,5 +18,11 @@ the seventh chrysolite, the eighth beryl, the ninth topaz,
 the tenth chrysoprase, the eleventh jacinth, the twelfth
 amethyst."
 
-The file greek-revelation.txt holds only the script itself,
-as a scribe would have written it: give it to the typist.
+How it is written: as in the early codices -- capitals in a
+narrow column broken wherever the line is full, even inside
+a word, no accents, spaces or punctuation, the lunate sigma C,
+and the number written with the letters chi-xi-stigma (600,
+60, 6), as in Papyrus 47 (3rd century). The two passages are
+set apart by a blank line.
+
+The file greek-revelation.txt holds only the script: give it to the typist.

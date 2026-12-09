@@ -6,5 +6,8 @@ mamakah pandavas caiva kim akurvata sanjaya ||
 the Kurus, gathered together and eager to fight, what did
 my sons and the sons of Pandu do, Sanjaya?"
 
-The file sanskrit-gita.txt holds only the script itself, as a
-scribe would have written it: give it to the typist.
+How it is written: as in the manuscripts -- no spaces, single
+and double dandas and the verse number. It is one line: the
+typist breaks it where the paper ends.
+
+The file sanskrit-gita.txt holds only the script: give it to the typist.

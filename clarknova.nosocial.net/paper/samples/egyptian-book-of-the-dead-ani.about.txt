@@ -8,5 +8,9 @@ heaven, by Osiris, the scribe of the divine offerings of all
 the gods, Ani, who says: Homage to thee, who comest as
 Khepri, Khepri, creator of the gods."
 
-The file egyptian-book-of-the-dead-ani.txt holds only the script itself, as a
-scribe would have written it: give it to the typist.
+How it is written: the signs run on with no spaces or
+punctuation. On the papyrus they stand in columns read from
+right to left; here they are struck in a line from left to
+right, and the typist breaks it where the paper ends.
+
+The file egyptian-book-of-the-dead-ani.txt holds only the script: give it to the typist.

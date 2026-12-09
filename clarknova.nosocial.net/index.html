@@ -276,7 +276,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-pane" data-pane="typist">
 <div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a <i>.txt</i> file out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so the file comes off the platen as real typescript.<br>It keeps the carriage honest: lines wrap at the right margin and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom of the page it stops on its own.</div>
 <div class="help-sec"><b>Test page:</b> What a typewriter is given when somebody wants to see whether it works &mdash; the machine's name, every key it carries in both cases, and a pangram to read the type off.<span class="help-blk"><button class="help-act" id="type-test">&#9654; Type the test page</button> &mdash; the typist takes the keyboard and types it out from where the carriage stands.</span><span class="help-blk"><a class="help-link" id="test-dl" href="paper/test-page.txt" download>Download test-page.txt</a> &mdash; the plain text file it is typing, to keep as an example of what the typist feeds on.</span></div>
-<div class="help-sec"><b>From the archive:</b> Real writing in the old scripts, as plain text files &mdash; give one to the typist on any layout. Each file holds the script alone, as its scribe wrote it; what it says, in English, is in the <i>about</i> note beside it.<span class="help-blk" id="sample-list"></span></div>
+<div class="help-sec"><b>From the archive:</b> Real writing in the old scripts, as plain text files &mdash; give one to the typist on any layout. Each file holds the script alone, written the way the manuscripts write it; what it says, in English, is in the <i>about</i> note beside it.<span class="help-blk" id="sample-list"></span></div>
 </div>
 <div class="help-foot">
 <a class="help-donate" href="https://github.com/sponsors/ivan-khvostishkov" target="_blank" rel="noopener"><span class="hd-heart">&hearts;</span> Donate</a>
@@ -695,6 +695,16 @@ const AR_PF={},AR_INFO=new Map();
   AR_PF[base]=f;
   f.forEach((c,form)=>{if(c)AR_INFO.set(c,{base:base,form:form});});
 });
+// The dotless letters of the oldest Qurans — the tooth of ba/ta/tha/nun/ya,
+// fa and qaf without their dots, nun's final bowl — join like any other, but
+// Unicode gives them no presentation forms. Their four shapes get slugs of the
+// machine's own, numbered in a private range (struck through glyphText like
+// the rest, never found in a file: the file holds the letters themselves).
+{let pua=0xF1000;
+ for(const base of['\u066E','\u066F','\u06A1','\u06BA']){
+   const f=[0,1,2,3].map(()=>String.fromCodePoint(pua++));
+   AR_PF[base]=f;f.forEach((c,form)=>AR_INFO.set(c,{base:base,form:form}));
+ }}
 // A key row of Arabic letters in their initial (joining) or isolated shapes; a
 // character that is not a base letter is kept as it is.
 function arI(str){return Array.from(str).map(c=>AR_PF[c]?(AR_PF[c][2]||AR_PF[c][0]):c).join('');}
@@ -1064,14 +1074,14 @@ const FACES=[
   // letters of a word run together across the cells.
   {id:'arabic',fam:'"Noto Naskh Arabic"',fb:'serif',mode:'cap',ref:'H',ink:true,rule:'join',
     fill:/[\uFE80-\uFEFC]/,sxMin:0.45,sxMax:1,
-    ranges:[[0x600,0x6FF],[0x750,0x77F],[0xFB50,0xFDFF],[0xFE70,0xFEFF]]},
+    ranges:[[0x600,0x6FF],[0x750,0x77F],[0xFB50,0xFDFF],[0xFE70,0xFEFF],[0xF1000,0xF10FF]]},
   {id:'deva',fam:'"Tiro Devanagari Sanskrit"',fb:'serif',mode:'cap',ref:'क',rule:'head',
     fill:/[\u0904-\u0939\u093D-\u0940\u0949-\u094C\u0950\u0958-\u0961\u0972-\u097F]/,
     ranges:[[0x900,0x97F],[0x1CD0,0x1CFF],[0xA8E0,0xA8FF]]},
-  {id:'cun',fam:'"Noto Sans Cuneiform"',fb:'sans-serif',mode:'fit',ranges:[[0x12000,0x125AF]]},
-  {id:'egy',fam:'"Noto Sans Egyptian Hieroglyphs"',fb:'sans-serif',mode:'fit',ranges:[[0x13000,0x1345F]]},
-  {id:'linb',fam:'"Noto Sans Linear B"',fb:'sans-serif',mode:'fit',ranges:[[0x10000,0x1013F]]},
-  {id:'lina',fam:'"Noto Sans Linear A"',fb:'sans-serif',mode:'fit',ranges:[[0x10600,0x1077F]]},
+  {id:'cun',fitRef:'\u{12000}',fam:'"Noto Sans Cuneiform"',fb:'sans-serif',mode:'fit',ranges:[[0x12000,0x125AF]]},
+  {id:'egy',fitRef:'\u{13000}',fam:'"Noto Sans Egyptian Hieroglyphs"',fb:'sans-serif',mode:'fit',ranges:[[0x13000,0x1345F]]},
+  {id:'linb',fitRef:'\u{10000}',fam:'"Noto Sans Linear B"',fb:'sans-serif',mode:'fit',ranges:[[0x10000,0x1013F]]},
+  {id:'lina',fitRef:'\u{10600}',fam:'"Noto Sans Linear A"',fb:'sans-serif',mode:'fit',ranges:[[0x10600,0x1077F]]},
   FACE_MAIN];
 function inRanges(cp,ranges){return ranges.some(r=>cp>=r[0]&&cp<=r[1]);}
 function faceFor(ch){
@@ -1138,7 +1148,7 @@ function loadFacesFor(text){
   for(const ch of text){
     const f=faceFor(ch);
     if(f.drawn||f===FACE_MAIN)continue;
-    byFace.set(f,(byFace.get(f)||(f.ref||'')+(f.xref||'')+(f.rule==='join'?'\u0640':''))+ch);
+    byFace.set(f,(byFace.get(f)||(f.ref||'')+(f.xref||'')+(f.fitRef||'')+(f.rule==='join'?'\u0640':''))+ch);
   }
   return Promise.all([...byFace].map(([f,chars])=>
     document.fonts.load(faceFont(f,TYPE_PX),chars).catch(()=>{}).then(()=>{
@@ -1193,7 +1203,15 @@ function fitGlyph(f,ch){
   if(f.mode==='fit'){
     const h=(m.actualBoundingBoxAscent||0)+(m.actualBoundingBoxDescent||0);
     const boxW=CELL_W-3,boxH=capPx*1.3;
-    const k=Math.min(w>0?boxW/w:1,h>0?boxH/h:1);
+    let k=Math.min(w>0?boxW/w:1,h>0?boxH/h:1);
+    // No sign is scaled past the height its face's full-height reference
+    // sign is struck at: a word divider, a dot or a single stroke keeps its
+    // place among the signs instead of being blown up to fill the cell.
+    if(f.fitRef){
+      const r=mctx.measureText(f.fitRef);
+      const rh=(r.actualBoundingBoxAscent||0)+(r.actualBoundingBoxDescent||0);
+      if(rh>0)k=Math.min(k,boxH/rh);
+    }
     px=Math.max(8,px*k);
   }
   // A cap-mode letter too wide for the cell (Ш, Ю, म) is condensed to fit, as
@@ -2345,6 +2363,8 @@ function autoFind(ch){
     if(id===layoutId)continue;
     if(LAYOUTS[id].map[ch])return{ch:ch,c:null,s:false};
   }
+  // An Arabic slug the shaping chose, whether or not a key carries it.
+  if(AR_INFO.has(ch))return{ch:ch,c:null,s:false};
   const f=faceFor(ch);
   if(!f.drawn&&inRanges(cp,f.ranges)&&hasGlyph(f,ch))return{ch:ch,c:null,s:false};
   return null;

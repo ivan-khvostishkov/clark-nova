@@ -6,5 +6,10 @@ on high breathed into all creatures the spirit of life, gave
 us men the earth with its countless colours; from Him is
 every king, in His own likeness."
 
-The file georgian-rustaveli.txt holds only the script itself, as a
-scribe would have written it: give it to the typist.
+How it is written: Mkhedruli, the words divided by the two-dot
+mark (struck with the colon, as on a Georgian typewriter) and
+the stanza closed with the Georgian paragraph mark, no commas,
+as in the manuscripts. The poem is of the 12th
+century; the oldest surviving manuscript of it is of 1646.
+
+The file georgian-rustaveli.txt holds only the script: give it to the typist.

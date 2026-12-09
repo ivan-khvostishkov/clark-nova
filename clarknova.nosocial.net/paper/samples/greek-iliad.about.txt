@@ -1,5 +1,4 @@
 Homer, Iliad, book 1, lines 1-5 -- the opening invocation
-(polytonic Greek, as printed in the standard editions)
 Menin aeide thea Peleiadeo Achileos ...
 "Sing, goddess, the wrath of Achilles son of Peleus, the
 accursed wrath that brought the Achaeans countless pains,
@@ -7,5 +6,10 @@ and hurled down to Hades many mighty souls of heroes, and
 made their bodies the prey of dogs and of all the birds;
 and the will of Zeus was being fulfilled."
 
-The file greek-iliad.txt holds only the script itself, as a
-scribe would have written it: give it to the typist.
+How it is written: as on the papyri of Homer -- one verse to a
+line, capitals only, the words run together (scriptio
+continua), no accents, breathings or punctuation, the lunate
+sigma C, the iota written beside its vowel (OI, not o with a
+subscript), elided vowels simply left out.
+
+The file greek-iliad.txt holds only the script: give it to the typist.

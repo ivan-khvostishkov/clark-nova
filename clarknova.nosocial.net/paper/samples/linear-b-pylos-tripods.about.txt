@@ -5,5 +5,8 @@ ti-ri-po-de ai-ke-u ke-re-si-jo we-ke /
 ti-ri-po e-me po-de o-wo-we
 a-ta-na-po-ti-ni-ja
 
-The file linear-b-pylos-tripods.txt holds only the script itself, as a
-scribe would have written it: give it to the typist.
+How it is written: as on the tablet -- the words divided by the
+short upright stroke, and each entry closed by the tripod
+sign and its count in strokes (two, then one).
+
+The file linear-b-pylos-tripods.txt holds only the script: give it to the typist.

@@ -8,5 +8,9 @@ the sacrifice, the invoker, richest bestower of treasure.
 Agni, worthy of praise by the seers of old and by the new,
 shall bring the gods here."
 
-The file sanskrit-rigveda.txt holds only the script itself, as a
-scribe would have written it: give it to the typist.
+How it is written: as in the manuscripts -- the syllables run
+together without spaces, the half-verse closed by a single
+danda and the verse by a double danda with its number. It is
+one line: the typist breaks it where the paper ends.
+
+The file sanskrit-rigveda.txt holds only the script: give it to the typist.
