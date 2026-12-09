@@ -63,6 +63,8 @@ text-decoration:none}
 padding:4px 8px;font:inherit;font-size:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .layout-opt.on{background:#2f4f4c;color:#e6f4f2;border-color:#5ab4ac}
 .layout-grp{flex-basis:100%;color:#888;font-size:9px;margin-top:4px}
+/* Where the keyboard is in the dialog. */
+.help-box :focus-visible{outline:2px solid #5ab4ac;outline-offset:1px}
 #canvas-area{flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;background:#2a2a2a;position:relative}
 #vp-row{flex:1;display:flex;align-items:stretch;overflow:hidden;position:relative}
 #paper-viewport{flex:1;overflow:hidden;position:relative;cursor:grab}
@@ -258,7 +260,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-sec"><b>Keyboard:</b> Each layout puts its own characters on the keys &mdash; on screen and on your physical keyboard alike, by key position, whatever your system layout is &mdash; and the typist strikes whatever any of them has (see below). The sheet stays in the platen when you swap, so one page can carry more than one script.<span class="help-blk"><b>One hand:</b> Dvorak left hand and Dvorak right hand pull the whole alphabet over to one side of the board, the commonest letters onto that hand's home row &mdash; on a phone, all of it within reach of the thumb of the hand that holds it.</span><span class="help-blk"><b>Before 1917:</b> Russian (&#1049;&#1030;&#1059;&#1050;&#1045;&#1053;) is the pre-reform typewriter &mdash; &#1030; where &#1062; is now, &#1062; and &#1069; up in the digit row, &#1122; beside &#1063;. It has no 1, 3 or 0: strike &#1030;, &#1047; and &#1054;, as typists did, and the typist does it for you.</span><span class="help-blk"><b>Ancient scripts:</b> Sanskrit in Devanagari, Cuneiform, Egyptian Hieroglyphs, Linear A and Linear B &mdash; each with its own face, and every sign of its Unicode block can come off the platen from a file even where no key carries it. A Devanagari vowel sign strikes and moves on like any key: to set one over its letter, press BS first &mdash; the typist does the same.</span><span class="help-blk"><b>Beyond Unicode:</b> Quenya in the tengwar, the script of the Voynich manuscript, and a script in the manner of the Codex Seraphinianus. Unicode has no characters for them, so no text file can hold them and the typist can never type them &mdash; only your hands can. The slugs are drawn by the machine itself, stroke by stroke.</span></div>
 </div>
 <div class="help-pane" data-pane="typing">
-<div class="help-sec"><b>Desktop:</b> Type with keyboard &mdash; keys light up. Shift = hold Shift | Lock = Shift+LCtrl | Enter = CR | BS = move left (no erase) | Tab = next stop | RCtrl = margin release | &uarr;&darr; = roll paper | Scroll = zoom | Drag = pan</div>
+<div class="help-sec"><b>Desktop:</b> Type with keyboard &mdash; keys light up. Shift = hold Shift | Lock = Shift+LCtrl | Enter = CR | BS = move left (no erase) | Tab = next stop | RCtrl = margin release | &uarr;&darr; = roll paper | Scroll = zoom | Drag = pan | Esc = open/close this dialog: &larr;&rarr; tabs, &darr; into a tab, arrows to move, Enter to press (a layout fits it and closes)</div>
 <div class="help-sec"><b>Mobile:</b> Tap keys to type | Pinch = zoom | Drag = pan | Hold Shift + tap key = uppercase | &#9650;&#9660; = roll paper</div>
 <div class="help-sec"><b>Rules:</b> Characters are permanent (ink). BS moves cursor back for overstriking. Bell at col <span class="hp-bell">63</span>. Margin stop at <span class="hp-stop">71</span> &mdash; press MR to continue. Hard stop at <span class="hp-hard">80</span> (prints in place). Reload = fresh sheet.</div>
 </div>
@@ -1267,12 +1269,13 @@ function doDown(){
 // - Shift UP (always): play SOUND_SHIFT_RELEASE, also disengage lock if locked
 // - Shift Lock engage: play SOUND_SHIFT
 function handleKeyDown(e){
-  if(e.repeat)return;const c=e.code;
-  // Esc closes the Clark Nova dialog, and does nothing else.
-  if(c==='Escape'){
-    const pop=document.getElementById('info-popup');
-    if(pop.style.display!=='none'){pop.style.display='none';e.preventDefault();return;}
-  }
+  const c=e.code;
+  // While the Clark Nova dialog is open the keyboard belongs to it: nothing is
+  // typed, and the keys move about the dialog instead (helpKey). Esc opens it
+  // and closes it again.
+  if(helpOpen()){helpKey(e);return;}
+  if(e.repeat)return;
+  if(c==='Escape'&&!autoRunning){openHelp();e.preventDefault();return;}
   // The typist holds the keyboard while it works. Any key takes it back — and
   // that key types nothing, so the first thing you press is a stop, never a
   // character landing in the middle of the machine's own line.
@@ -2551,7 +2554,9 @@ function updateLayoutUI(){
 // carries only which pane each tab names.
 document.getElementById('help-tabs').addEventListener('click',function(e){
   const tab=e.target&&e.target.closest?e.target.closest('.help-tab'):null;
-  if(!tab)return;
+  if(tab)showTab(tab);
+});
+function showTab(tab){
   const name=tab.dataset.tab;
   document.querySelectorAll('.help-tab').forEach(t=>{
     if(t===tab)t.classList.add('on');else t.classList.remove('on');
@@ -2559,7 +2564,78 @@ document.getElementById('help-tabs').addEventListener('click',function(e){
   document.querySelectorAll('.help-pane').forEach(p=>{
     if(p.dataset.pane===name)p.classList.add('on');else p.classList.remove('on');
   });
-});
+}
+// === ABOUT DIALOG FROM THE KEYBOARD ===
+// Esc opens the dialog on the tab strip. ←/→ go from tab to tab, ↓ goes down
+// into the open tab, where the arrows move between its buttons and links as
+// they stand on the screen and ↑ from the top row goes back up to the tabs.
+// Enter presses what has the focus; on a layout it also closes the dialog, so
+// Esc, ↓, →, Enter swaps the basket without touching the mouse.
+const helpPop=document.getElementById('info-popup');
+function helpOpen(){return helpPop.style.display!=='none';}
+function openHelp(){
+  helpPop.style.display='flex';
+  const t=document.querySelector('.help-tab.on');if(t)t.focus();
+}
+function closeHelp(){
+  helpPop.style.display='none';
+  // Nothing in the dialog keeps the focus, or a key typed afterwards could
+  // press it.
+  if(helpPop.contains(document.activeElement))document.activeElement.blur();
+}
+function helpItems(){
+  const pane=document.querySelector('.help-pane.on');
+  if(!pane)return[];
+  return[...pane.querySelectorAll('button,a[href]')].filter(el=>el.offsetParent!==null);
+}
+function helpKey(e){
+  const c=e.code;
+  if(c!=='Tab')e.preventDefault();
+  if(c==='Escape'){if(!e.repeat)closeHelp();return;}
+  const tabs=[...document.querySelectorAll('.help-tab')];
+  const onTab=document.querySelector('.help-tab.on');
+  const cur=document.activeElement;
+  const items=helpItems();
+  const arrow=c.startsWith('Arrow');
+  const press=c==='Enter'||c==='NumpadEnter'||c==='Space';
+  // Focus outside the dialog's controls (opened with the mouse, say): the
+  // first arrow lands on the open tab.
+  if(!tabs.includes(cur)&&!items.includes(cur)){if(arrow&&onTab)onTab.focus();return;}
+  if(tabs.includes(cur)){
+    const i=tabs.indexOf(cur);
+    if(c==='ArrowLeft'||c==='ArrowRight'){
+      const t=tabs[(i+(c==='ArrowRight'?1:tabs.length-1))%tabs.length];
+      showTab(t);t.focus();
+    }else if(c==='ArrowDown'){
+      if(cur!==onTab)showTab(cur);
+      const its=helpItems();
+      const start=its.find(el=>el.classList.contains('layout-opt')&&el.classList.contains('on'))||its[0];
+      if(start)start.focus();
+    }else if(press&&!e.repeat)showTab(cur);
+    return;
+  }
+  const i=items.indexOf(cur);
+  if(c==='ArrowLeft'){if(i>0)items[i-1].focus();}
+  else if(c==='ArrowRight'){if(i<items.length-1)items[i+1].focus();}
+  else if(c==='ArrowUp'||c==='ArrowDown'){
+    // The nearest control in the next row up or down, as the eye goes.
+    const dir=c==='ArrowDown'?1:-1;
+    const r=cur.getBoundingClientRect(),cy=r.top+r.height/2,cx=r.left+r.width/2;
+    let best=null,bd=Infinity;
+    for(const el of items){
+      const q=el.getBoundingClientRect(),qy=q.top+q.height/2;
+      if((qy-cy)*dir<=r.height/2)continue;
+      const d=Math.abs(qy-cy)*4+Math.abs(q.left+q.width/2-cx);
+      if(d<bd){bd=d;best=el;}
+    }
+    if(best)best.focus();
+    else if(dir<0&&onTab)onTab.focus();
+  }else if(press&&!e.repeat){
+    const isLayout=cur.classList.contains('layout-opt');
+    cur.click();
+    if(isLayout)closeHelp();
+  }
+}
 })();
 // Register service worker
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}

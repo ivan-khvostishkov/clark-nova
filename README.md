@@ -202,6 +202,12 @@ Touch typing on glass has no key edges to feel, so the pad models the aim instea
 return · Backspace = move left without erasing · Tab = next stop · RightCtrl =
 margin release · ↑ ↓ = roll the platen · scroll = zoom · drag = pan
 
+**The dialog from the keyboard** — Esc opens the Clark Nova dialog and closes it
+again; while it is open nothing types. ← → move between the tabs, ↓ goes down
+into the open tab, the arrows move between its buttons as they stand on screen
+(↑ from the top row returns to the tabs), and Enter presses. Enter on a layout
+fits it and closes the dialog: Esc, ↓, the arrows, Enter.
+
 **Mobile** — tap keys to type · hold Shift and tap for uppercase · ▲ ▼ = roll the
 platen · pinch = zoom · drag = pan
 
