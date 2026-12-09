@@ -1,0 +1,10 @@
+Shota Rustaveli, The Knight in the Panther's Skin
+(Vepkhistqaosani, 12th century), stanza 1 -- the invocation.
+romelman sheqmna samqaro dzalita mit dzlierita ...
+"He who created the firmament by His mighty power, who from
+on high breathed into all creatures the spirit of life, gave
+us men the earth with its countless colours; from Him is
+every king, in His own likeness."
+
+The file georgian-rustaveli.txt holds only the script itself, as a
+scribe would have written it: give it to the typist.

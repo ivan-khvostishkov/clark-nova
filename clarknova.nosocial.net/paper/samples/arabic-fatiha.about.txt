@@ -1,0 +1,14 @@
+The Quran, sura 1, al-Fatiha (The Opening), verses 1-7,
+unvocalised, as an Arabic typewriter would set it.
+bismi llahi r-rahmani r-rahim ...
+"In the name of God, the Most Gracious, the Most Merciful.
+Praise be to God, Lord of the worlds, the Most Gracious, the
+Most Merciful, Master of the Day of Judgement. You alone we
+worship and You alone we ask for help. Guide us on the
+straight path, the path of those You have blessed, not of
+those who have earned Your anger, nor of those who go astray."
+The typist shapes each letter as its neighbours call for and
+strikes the line from right to left.
+
+The file arabic-fatiha.txt holds only the script itself, as a
+scribe would have written it: give it to the typist.

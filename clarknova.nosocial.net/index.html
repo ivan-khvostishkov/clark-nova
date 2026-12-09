@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#5ab4ac">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&family=PT+Mono&family=Tiro+Devanagari+Sanskrit&family=Noto+Sans+Cuneiform&family=Noto+Sans+Egyptian+Hieroglyphs&family=Noto+Sans+Linear+A&family=Noto+Sans+Linear+B&family=EB+Garamond:ital,wght@1,500;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&family=PT+Mono&family=Cousine:wght@400&family=Noto+Naskh+Arabic&family=Noto+Serif+Georgian&family=Tiro+Devanagari+Sanskrit&family=Noto+Sans+Cuneiform&family=Noto+Sans+Egyptian+Hieroglyphs&family=Noto+Sans+Linear+A&family=Noto+Sans+Linear+B&family=EB+Garamond:ital,wght@1,500;1,700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;background:#1a1a1a;
@@ -257,7 +257,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 </div>
 <div class="help-pane on" data-pane="layout">
 <div class="help-sec"><b>Layout:</b> pick the keyboard the machine carries.<span class="help-blk" id="layout-pick"></span></div>
-<div class="help-sec"><b>Keyboard:</b> Each layout puts its own characters on the keys &mdash; on screen and on your physical keyboard alike, by key position, whatever your system layout is &mdash; and the typist strikes whatever any of them has (see below). The sheet stays in the platen when you swap, so one page can carry more than one script.<span class="help-blk"><b>One hand:</b> Dvorak left hand and Dvorak right hand pull the whole alphabet over to one side of the board, the commonest letters onto that hand's home row &mdash; on a phone, all of it within reach of the thumb of the hand that holds it.</span><span class="help-blk"><b>Before 1917:</b> Russian (&#1049;&#1030;&#1059;&#1050;&#1045;&#1053;) is the pre-reform typewriter &mdash; &#1030; where &#1062; is now, &#1062; and &#1069; up in the digit row, &#1122; beside &#1063;. It has no 1, 3 or 0: strike &#1030;, &#1047; and &#1054;, as typists did, and the typist does it for you.</span><span class="help-blk"><b>Ancient scripts:</b> Sanskrit in Devanagari, Cuneiform, Egyptian Hieroglyphs, Linear A and Linear B &mdash; each with its own face, and every sign of its Unicode block can come off the platen from a file even where no key carries it. A Devanagari vowel sign strikes and moves on like any key: to set one over its letter, press BS first &mdash; the typist does the same.</span><span class="help-blk"><b>Beyond Unicode:</b> Quenya in the tengwar, the script of the Voynich manuscript, and a script in the manner of the Codex Seraphinianus. Unicode has no characters for them, so no text file can hold them and the typist can never type them &mdash; only your hands can. The slugs are drawn by the machine itself, stroke by stroke.</span></div>
+<div class="help-sec"><b>Keyboard:</b> Each layout puts its own characters on the keys &mdash; on screen and on your physical keyboard alike, by key position, whatever your system layout is &mdash; and the typist strikes whatever any of them has (see below). The sheet stays in the platen when you swap, so one page can carry more than one script.<span class="help-blk"><b>Greek, Hebrew, Arabic, Georgian:</b> the four old alphabets still written today, on the keys of their own typewriters. Hebrew and Arabic machines run right to left: the carriage starts at the right margin and the bell rings near the left. An Arabic key strikes its letter's joining shape, and on shift its ending shape; the machine joins it to the letter before when that one reaches forward. Greek accents and Hebrew vowel points are marks: BS, then the mark, as on the old machines. The typist turns the carriage round for each line by its first letter, and strikes a number in a Hebrew or Arabic line from its last digit, as a typist did.</span><span class="help-blk"><b>One hand:</b> Dvorak left hand and Dvorak right hand pull the whole alphabet over to one side of the board, the commonest letters onto that hand's home row &mdash; on a phone, all of it within reach of the thumb of the hand that holds it.</span><span class="help-blk"><b>Before 1917:</b> Russian (&#1049;&#1030;&#1059;&#1050;&#1045;&#1053;) is the pre-reform typewriter &mdash; &#1030; where &#1062; is now, &#1062; and &#1069; up in the digit row, &#1122; beside &#1063;. It has no 1, 3 or 0: strike &#1030;, &#1047; and &#1054;, as typists did, and the typist does it for you.</span><span class="help-blk"><b>Ancient scripts:</b> Sanskrit in Devanagari, Cuneiform, Egyptian Hieroglyphs, Linear A and Linear B &mdash; each with its own face, and every sign of its Unicode block can come off the platen from a file even where no key carries it. A Devanagari vowel sign strikes and moves on like any key: to set one over its letter, press BS first &mdash; the typist does the same.</span><span class="help-blk"><b>Beyond Unicode:</b> Quenya in the tengwar, the script of the Voynich manuscript, and a script in the manner of the Codex Seraphinianus. Unicode has no characters for them, so no text file can hold them and the typist can never type them &mdash; only your hands can. The slugs are drawn by the machine itself, stroke by stroke.</span></div>
 </div>
 <div class="help-pane" data-pane="typing">
 <div class="help-sec"><b>Desktop:</b> Type with keyboard &mdash; keys light up. Shift = hold Shift | Lock = Shift+LCtrl | Enter = CR | BS = move left (no erase) | Tab = next stop | RCtrl = margin release | &uarr;&darr; = roll paper | Scroll = zoom | Drag = pan | Esc = open/close this dialog: &larr;&rarr; tabs, &darr; into a tab, arrows to move, Enter to press (a layout fits it and closes)</div>
@@ -334,6 +334,26 @@ const RULER_H=28,ROLL_W=28;
 const VIEW_START_COL=3;
 
 let cursorCol=INITIAL_COL,cursorRow=INITIAL_ROW;
+// The carriage of a right-to-left machine (Hebrew, Arabic) runs the other way.
+// The carriage logic is the same either way: cursorCol counts from where the
+// carriage starts a line, so the margin stop, the bell, the tab stops, backspace
+// and the return all work unchanged, and only where a column falls on the sheet
+// is mirrored (physCol). The margins are the same width at both sides, so the
+// mirrored machine has its home at the right margin and its stop at the left.
+let carriageRTL=false;
+function physCol(col){if(col===undefined)col=cursorCol;return carriageRTL?COLS+1-col:col;}
+// Turning the carriage round keeps it over the same spot on the sheet, except
+// at the start of a line, where it goes to the start of a line the other way.
+function setCarriageDir(rtl){
+  rtl=!!rtl;
+  if(rtl===carriageRTL)return;
+  if(cursorCol!==INITIAL_COL)cursorCol=COLS+1-cursorCol;
+  carriageRTL=rtl;
+  updateCursor();panToCursor();
+}
+// What was struck in each cell of the sheet, for the Arabic slugs to join.
+const cellStrikes=new Map();
+function cellKey(col){return cursorRow+':'+physCol(col);}
 let shiftLocked=false,shiftHeld=false,marginReleased=false;
 let shiftJustLocked=false;
 // The machine takes no strike until the type font is loaded and a sheet is in
@@ -660,6 +680,64 @@ function gRow(basket,codes,lower,upper){
   return codes.map((c,i)=>({l:pick(lower[i]),u:pick(upper[i]),c:c}));
 }
 
+// Arabic on a typewriter. A letter takes up to four shapes by what it joins:
+// alone, joined to the letter before it (final), to the one after (initial), or
+// to both (medial). Unicode has a code point for each shape (Arabic
+// Presentation Forms-B), and the machine's slugs are those shapes: a key carries
+// the joining shape and, on shift, the ending one, as the keys of an Arabic
+// typewriter did. Which of the two joining shapes, or the two ending ones, comes
+// off is settled by the cell before (arAdjust): a letter struck after one that
+// reaches forward joins it. The table is base:isolated final initial medial,
+// with _ where a letter has no such shape; lam-alef is one slug of its own.
+const AR_PF={},AR_INFO=new Map();
+'ء:ﺀ___|آ:ﺁﺂ__|أ:ﺃﺄ__|ؤ:ﺅﺆ__|إ:ﺇﺈ__|ئ:ﺉﺊﺋﺌ|ا:ﺍﺎ__|ب:ﺏﺐﺑﺒ|ة:ﺓﺔ__|ت:ﺕﺖﺗﺘ|ث:ﺙﺚﺛﺜ|ج:ﺝﺞﺟﺠ|ح:ﺡﺢﺣﺤ|خ:ﺥﺦﺧﺨ|د:ﺩﺪ__|ذ:ﺫﺬ__|ر:ﺭﺮ__|ز:ﺯﺰ__|س:ﺱﺲﺳﺴ|ش:ﺵﺶﺷﺸ|ص:ﺹﺺﺻﺼ|ض:ﺽﺾﺿﻀ|ط:ﻁﻂﻃﻄ|ظ:ﻅﻆﻇﻈ|ع:ﻉﻊﻋﻌ|غ:ﻍﻎﻏﻐ|ف:ﻑﻒﻓﻔ|ق:ﻕﻖﻗﻘ|ك:ﻙﻚﻛﻜ|ل:ﻝﻞﻟﻠ|م:ﻡﻢﻣﻤ|ن:ﻥﻦﻧﻨ|ه:ﻩﻪﻫﻬ|و:ﻭﻮ__|ى:ﻯﻰ__|ي:ﻱﻲﻳﻴ|لآ:ﻵﻶ__|لأ:ﻷﻸ__|لإ:ﻹﻺ__|لا:ﻻﻼ__'.split('|').forEach(e=>{
+  const i=e.indexOf(':'),base=e.slice(0,i),f=Array.from(e.slice(i+1)).map(c=>c==='_'?'':c);
+  AR_PF[base]=f;
+  f.forEach((c,form)=>{if(c)AR_INFO.set(c,{base:base,form:form});});
+});
+// A key row of Arabic letters in their initial (joining) or isolated shapes; a
+// character that is not a base letter is kept as it is.
+function arI(str){return Array.from(str).map(c=>AR_PF[c]?(AR_PF[c][2]||AR_PF[c][0]):c).join('');}
+function arS(str){return Array.from(str).map(c=>AR_PF[c]?AR_PF[c][0]:c).join('');}
+// Whether a struck slug reaches forward to join the next letter.
+function arJoinsNext(ch){const i=AR_INFO.get(ch);return!!i&&i.form>=2;}
+// The shape a slug comes off in, given whether the cell before holds a letter
+// that reaches forward to it.
+function arAdjust(ch,joined){
+  const i=AR_INFO.get(ch);if(!i)return ch;
+  const f=AR_PF[i.base],fwd=i.form>=2;
+  const want=joined?(fwd?3:1):(fwd?2:0);
+  return f[want]||ch;
+}
+// Shaping a line of text into slugs, as a typist reading it does: each letter
+// in the shape its neighbours call for. Lam followed by alef is the one
+// lam-alef slug. Marks (harakat) are passed over and keep their place.
+function arShape(line){
+  const cs=Array.from(line),out=[];
+  const isMark=c=>/\p{M}/u.test(c);
+  // Units: base letters (or lam-alef) with their positions in the output.
+  for(let i=0;i<cs.length;i++){
+    const c=cs[i];
+    if(c==='\u0644'){
+      let j=i+1;while(j<cs.length&&isMark(cs[j]))j++;
+      const n=cs[j];
+      if(n&&AR_PF['\u0644'+n]){out.push({base:'\u0644'+n,marks:cs.slice(i+1,j)});i=j;continue;}
+    }
+    out.push(AR_PF[c]?{base:c}:{ch:c});
+  }
+  const joinsBack=u=>u&&u.base&&AR_PF[u.base][1];
+  const joinsFwd=u=>u&&u.base&&AR_PF[u.base][2];
+  const prevOf=k=>{for(let m=k-1;m>=0;m--){if(out[m].ch&&isMark(out[m].ch))continue;return out[m];}return null;};
+  const nextOf=k=>{for(let m=k+1;m<out.length;m++){if(out[m].ch&&isMark(out[m].ch))continue;return out[m];}return null;};
+  return out.map((u,k)=>{
+    if(!u.base)return u.ch;
+    const f=AR_PF[u.base];
+    const back=joinsBack(u)&&joinsFwd(prevOf(k));
+    const fwd=joinsFwd(u)&&joinsBack(nextOf(k));
+    const form=back?(fwd?3:1):(fwd?2:0);
+    return(f[form]||f[0])+(u.marks?u.marks.join(''):'');
+  }).join('');
+}
 const LAYOUTS={
   clarknova:{group:'type',name:'Clark Nova (original)',test:'paper/test-page.txt',rows:[
     kRow(KC_TOP.slice(1),'1234567890-=','!"#$%_&\'()*+'),
@@ -713,6 +791,39 @@ const LAYOUTS={
     kRow(KC_Q,'56q.orsuyb;=\\','%^Q>ORSUYB:+|'),
     kRow(KC_A.slice(0,11),'78zaehtdck-','&*ZAEHTDCK_'),
     kRow(KC_Z.slice(1),'90x,inwvg\'','()X<INWVG"')]},
+  // Greek, after the Greek typewriter: ς where the W is, the accent (tonos) on
+  // the key beside L and the diaeresis on its shift. They are marks, struck
+  // over the letter after a backspace, like the Devanagari vowel signs.
+  el:{group:'type',name:'Greek',test:'paper/test-page-greek.txt',rows:[
+    kRow(KC_TOP,'`1234567890-=','~!@#$%^&*()_+'),
+    kRow(KC_Q,';ςερτυθιοπ[]\\',':·ΕΡΤΥΘΙΟΠ{}|'),
+    kRow(KC_A.slice(0,11),'ασδφγηξκλ\u0301\'','ΑΣΔΦΓΗΞΚΛ\u0308"'),
+    kRow(KC_Z.slice(1),'ζχψωβνμ,./','ΖΧΨΩΒΝΜ<>?')]},
+  // Hebrew, after the Israeli standard: the carriage runs right to left. The
+  // vowel points (niqqud) and the dagesh sit on the shifted digit row; like
+  // every mark they are struck over their letter after a backspace.
+  he:{group:'type',name:'Hebrew',rtl:true,test:'paper/test-page-hebrew.txt',rows:[
+    kRow(KC_TOP,';1234567890-=','\u05B0\u05B1\u05B2\u05B3\u05B4\u05B5\u05B6\u05B7\u05B8\u05B9\u05BB\u05BC\u05BE'),
+    kRow(KC_Q,"/'קראטוןםפ[]\\",'!"\u05C1\u05C2\u05F3\u05F4\u05C3?(){}|'),
+    kRow(KC_A.slice(0,11),'שדגכעיחלךף,',':%$\u20AA#@&*+_;'),
+    kRow(KC_Z.slice(1),'זסבהנמצתץ.','<>«»=^~`\u05BD\u2026')]},
+  // Arabic, after the Arabic keyboard: the carriage runs right to left, each
+  // key strikes a letter's joining shape and, on shift, its ending shape (see
+  // AR_PF above), and the harakat are marks on the shifted keys that are left.
+  ar:{group:'type',name:'Arabic',rtl:true,test:'paper/test-page-arabic.txt',rows:[
+    kRow(KC_TOP,arS('ذ')+'١٢٣٤٥٦٧٨٩٠-=','\u0651!،؛؟%.:«»(ـ+'),
+    kRow(KC_Q,arI('ضصثقفغعهخحج')+arS('د')+'\\',arS('ضصثقفغعهخحج')+'\u0652)'),
+    kRow(KC_A.slice(0,11),arI('شسيبل')+arS('ا')+arI('تنمكط'),arS('شسيبل')+arS('أ')+arS('تنمكط')),
+    kRow(KC_Z.slice(1),arI('ئ')+arS('ءؤر')+'\uFEFB'+arS('ىةوز')+arI('ظ'),
+                       arS('ئ')+'\u064B'+arS('آ')+'\u064E\uFEF7'+arS('إ')+'\u064F\u0650\u064C'+arS('ظ'))]},
+  // Georgian, after the Georgian keyboard: the 26 letters on the keys of the
+  // Latin letters they sound like and the other seven on shift. Mkhedruli has
+  // no capitals, so every other shifted key strikes its own letter again.
+  ka:{group:'type',name:'Georgian',test:'paper/test-page-georgian.txt',rows:[
+    kRow(KC_TOP,'`1234567890-=','~!@#$%^&*()_+'),
+    kRow(KC_Q,'ქწერტყუიოპ[]\\','ქჭეღთყუიოპ{}|'),
+    kRow(KC_A.slice(0,11),'ასდფგჰჯკლ;\'','აშდფგჰჟკლ:"'),
+    kRow(KC_Z.slice(1),'ზხცვბნმ,./','ძხჩვბნმ<>?')]},
   // Scripts with a Unicode block of their own, typed as the typist reads them:
   // any character of the block can come out of a text file, whether or not a
   // key carries it, because the face has it.
@@ -777,7 +888,7 @@ const LAYOUTS={
     return[row(KC_TOP.slice(1)),row(KC_Q.slice(0,11)),row(KC_A.slice(0,11)),row(KC_Z.slice(1))];
   })()}
 };
-const LAYOUT_ORDER=['clarknova','us','dvorak','dvorak_l','dvorak_r','de','ru','ru_old',
+const LAYOUT_ORDER=['clarknova','us','dvorak','dvorak_l','dvorak_r','de','ru','ru_old','el','he','ar','ka',
   'sanskrit','cuneiform','egyptian','linear_a','linear_b','quenya','voynich','seraph'];
 const LAYOUT_GROUPS=[['type','Typewriters'],['uni','Ancient scripts \u2014 the typist reads these from a file'],
   ['drawn','Beyond Unicode \u2014 by hand only, no file can hold them']];
@@ -788,10 +899,18 @@ LAYOUT_ORDER.forEach(id=>{
     if(k.l&&!(k.l in L.map))L.map[k.l]={c:k.c,s:false};
     if(k.u&&!(k.u in L.map))L.map[k.u]={c:k.c,s:true};
   }));
+  // An Arabic key also carries the other shape of its pair: the medial with
+  // the initial, the final with the isolated.
+  Object.keys(L.map).forEach(ch=>{
+    const i=AR_INFO.get(ch);if(!i)return;
+    const sib=AR_PF[i.base][i.form===2?3:i.form===0?1:-1];
+    if(sib&&!(sib in L.map))L.map[sib]=L.map[ch];
+  });
 });
 const LAYOUT_STORE='clarknova.layout';
 let layoutId='clarknova';
 try{const v=localStorage.getItem(LAYOUT_STORE);if(v&&LAYOUTS[v])layoutId=v;}catch(e){}
+carriageRTL=!!LAYOUTS[layoutId].rtl;
 let keyRows=[],codeToKey={},charToKey={};
 // The same map read both ways: code -> key for the physical keyboard, and
 // character -> which key carries it and whether it needs shift, which the typist
@@ -805,7 +924,7 @@ function applyLayoutMaps(){
 applyLayoutMaps();
 
 // === CURSOR & VIEW ===
-function cursorPxX(){return GRID_LEFT+(cursorCol-1)*CELL_W;}
+function cursorPxX(){return GRID_LEFT+(physCol()-1)*CELL_W;}
 function cursorPxY(){return GRID_TOP+(cursorRow-1)*CELL_H;}
 
 function updateCursor(){
@@ -931,7 +1050,22 @@ const FACES=[
   {id:'drawn',drawn:true,ranges:[[0xF0000,0xF0FFF]]},
   {id:'cyr',fam:'"PT Mono"',fb:'"Courier Prime",monospace',mode:'cap',ref:'Н',xref:'х',ink:true,spread:3,
     ranges:[[0x400,0x52F],[0x1C80,0x1C8F],[0x2DE0,0x2DFF],[0xA640,0xA69F],[0x2116,0x2116]]},
-  {id:'deva',fam:'"Tiro Devanagari Sanskrit"',fb:'serif',mode:'cap',ref:'क',
+  // Greek and Hebrew in Cousine and Georgian in Noto Serif Georgian, scaled by
+  // their own Latin H and x so each script keeps the size its designer gave it
+  // beside Latin; Mkhedruli counts as lowercase, so it stands on the x-height.
+  {id:'greek',fam:'"Cousine"',fb:'monospace',mode:'cap',ref:'H',xref:'x',ink:true,spread:3,
+    ranges:[[0x370,0x3FF],[0x1F00,0x1FFF]]},
+  {id:'hebrew',fam:'"Cousine"',fb:'monospace',mode:'cap',ref:'H',ink:true,spread:3,
+    ranges:[[0x590,0x5FF],[0xFB1D,0xFB4F]]},
+  {id:'geo',fam:'"Noto Serif Georgian"',fb:'serif',mode:'cap',ref:'H',xref:'x',ink:true,spread:3,
+    ranges:[[0x10A0,0x10FF],[0x1C90,0x1CBF],[0x2D00,0x2D2F]]},
+  // Arabic in Noto Naskh. Each letter slug is cut to the width of the cell and
+  // its joining stroke ruled out to the edge it joins at (rule 'join'), so the
+  // letters of a word run together across the cells.
+  {id:'arabic',fam:'"Noto Naskh Arabic"',fb:'serif',mode:'cap',ref:'H',ink:true,rule:'join',
+    fill:/[\uFE80-\uFEFC]/,sxMin:0.45,sxMax:1,
+    ranges:[[0x600,0x6FF],[0x750,0x77F],[0xFB50,0xFDFF],[0xFE70,0xFEFF]]},
+  {id:'deva',fam:'"Tiro Devanagari Sanskrit"',fb:'serif',mode:'cap',ref:'क',rule:'head',
     fill:/[\u0904-\u0939\u093D-\u0940\u0949-\u094C\u0950\u0958-\u0961\u0972-\u097F]/,
     ranges:[[0x900,0x97F],[0x1CD0,0x1CFF],[0xA8E0,0xA8FF]]},
   {id:'cun',fam:'"Noto Sans Cuneiform"',fb:'sans-serif',mode:'fit',ranges:[[0x12000,0x125AF]]},
@@ -966,16 +1100,18 @@ function fitFaces(){
   FACES.forEach(f=>{if(f.mode==='cap')fitCapFace(f);});
   glyphFit.clear();
 }
-// Where a face's headline runs and how thick it is, read off the left stem of
-// its reference letter at 100 px: the first run of ink down from the top.
-function measureHead(f){
+// Where a face's headline (or Arabic joining stroke) runs and how thick it is,
+// read off a column of a letter at 100 px: the first run of ink down from the
+// top — at the left stem of the reference letter for the Devanagari headline,
+// across the middle of the tatweel for the Arabic joining stroke.
+function measureHead(f,ch,frac){
   const c=document.createElement('canvas');c.width=120;c.height=140;
   const g=c.getContext('2d',{willReadFrequently:true});
   g.font=faceFont(f,100);g.textBaseline='alphabetic';g.fillStyle='#000';
   const base=110;
-  g.fillText(f.ref,10,base);
-  const m=g.measureText(f.ref);
-  const col=Math.round(10+(m.actualBoundingBoxRight||50)*0.08);
+  g.fillText(ch,10,base);
+  const m=g.measureText(ch);
+  const col=Math.round(10+(m.actualBoundingBoxRight||50)*frac);
   const d=g.getImageData(col,0,1,140).data;
   let top=-1,bot=-1;
   for(let y=0;y<140;y++){const on=d[y*4+3]>128;if(on&&top<0)top=y;if(!on&&top>=0){bot=y;break;}}
@@ -986,7 +1122,8 @@ function fitCapFace(f){
   mctx.textBaseline='alphabetic';mctx.font=faceFont(f,100);
   const a=mctx.measureText(f.ref).actualBoundingBoxAscent||0;
   f.px=a>0?Math.round(100*capPx/a*10)/10:TYPE_PX;
-  if(f.fill)f.head=measureHead(f);
+  if(f.rule==='head')f.head=measureHead(f,f.ref,0.08);
+  if(f.rule==='join')f.join=measureHead(f,'\u0640',0.5);
   if(f.xref){
     const x=mctx.measureText(f.xref).actualBoundingBoxAscent||0;
     f.xpx=x>0?Math.round(100*xPx/x*10)/10:f.px;
@@ -1001,7 +1138,7 @@ function loadFacesFor(text){
   for(const ch of text){
     const f=faceFor(ch);
     if(f.drawn||f===FACE_MAIN)continue;
-    byFace.set(f,(byFace.get(f)||'')+ch);
+    byFace.set(f,(byFace.get(f)||(f.ref||'')+(f.xref||'')+(f.rule==='join'?'\u0640':''))+ch);
   }
   return Promise.all([...byFace].map(([f,chars])=>
     document.fonts.load(faceFont(f,TYPE_PX),chars).catch(()=>{}).then(()=>{
@@ -1032,9 +1169,18 @@ const glyphFit=new Map();
 // in the letter's place. A no-break space is the letter it hangs on instead: it
 // carries no ink, so only the sign comes off on the paper.
 const DEP_RE=/\p{M}/u;
-function glyphText(f,ch){return f.mode==='cap'&&f.id==='deva'&&DEP_RE.test(ch)?'\u00A0'+ch:ch;}
+// An Arabic slug is struck as its letter held in shape by zero-width joiners on
+// the sides it joins, so the face shapes it whether or not it carries the
+// presentation-form code points themselves.
+function glyphText(f,ch){
+  if(f.rule==='join'){
+    const i=AR_INFO.get(ch);
+    if(i)return(i.form&1?'\u200D':'')+i.base+(i.form>=2?'\u200D':'');
+  }
+  return f.mode!=='fit'&&DEP_RE.test(ch)?'\u00A0'+ch:ch;
+}
 function fitGlyph(f,ch){
-  const key=f.id+ch;
+  const key=f.id+ch,orig=ch;
   ch=glyphText(f,ch);
   let g=glyphFit.get(key);
   if(g)return g;
@@ -1059,7 +1205,8 @@ function fitGlyph(f,ch){
   // which is not the sign's: it is taken off, and the sign set back by it.
   const carry=ch[0]==='\u00A0'?mctx.measureText('\u00A0').width:0;
   const adv=m.width-carry;
-  if(f.fill&&f.fill.test(ch)&&adv>0){
+  const sxMin=f.sxMin||0.75,sxMax=f.sxMax||1.35;
+  if(f.fill&&f.fill.test(orig)&&adv>0){
     // A Devanagari letter is cut to the full width of the slug, as on a Hindi
     // typewriter: its headline then runs from one edge of the cell to the
     // other and joins the next letter's, so a word reads as one line.
@@ -1069,8 +1216,8 @@ function fitGlyph(f,ch){
     // A narrow sign (ा ी ो) is not stretched past a third: its stem would
     // come out heavy. The headline is ruled across the whole cell instead
     // (see strikeGlyph), so it still joins its neighbours.
-    if((m.actualBoundingBoxRight||0)-(carry+adv)>0.3*adv){sx=Math.min(1.35,(CELL_W+1)/w);fill='ink';}
-    else{sx=Math.max(0.75,Math.min(1.35,(CELL_W+1)/adv));fill=true;}
+    if((m.actualBoundingBoxRight||0)-(carry+adv)>0.3*adv){sx=Math.min(sxMax,(CELL_W+1)/w);fill='ink';}
+    else{sx=Math.max(sxMin,Math.min(sxMax,(CELL_W+1)/adv));fill=true;}
   }else if(f.mode==='cap'&&w>room)sx=room/w;
   mctx.font=faceFont(f,px);
   m=mctx.measureText(ch);
@@ -1101,7 +1248,7 @@ function strikeGlyph(ch,cellX,cellY,xOff,yOff){
   if(f.drawn){strikeDrawn(ch,cellX,baseY);return;}
   if(f.mode==='main'){
     ctx.font=faceFont(f,TYPE_PX);ctx.textBaseline='top';ctx.textAlign='center';
-    ctx.fillText(ch,cellX+xOff,cellY+yOff);
+    ctx.fillText(glyphText(f,ch),cellX+xOff,cellY+yOff);
     return;
   }
   const g=fitGlyph(f,ch);
@@ -1109,17 +1256,25 @@ function strikeGlyph(ch,cellX,cellY,xOff,yOff){
   // Centred on its ink, not on its advance: a combining mark has no advance of
   // its own, and a hieroglyph's ink is rarely centred in its box.
   // Centred on its ink, or a full-width Devanagari letter on its advance.
-  const x=g.fill===true?cellX+CELL_W/2-g.adv/2-g.carry:cellX+CELL_W/2+(g.left-g.right)/2;
+  let x=g.fill===true?cellX+CELL_W/2-g.adv/2-g.carry:cellX+CELL_W/2+(g.left-g.right)/2;
+  // An Arabic slug is never stretched: it stands against the edge of the cell
+  // it joins at — the left for one that joins the next letter only, the right
+  // for one that joins the letter before only — and its joining stroke is
+  // ruled out from there (slugRules).
+  const ai=f.join&&g.fill===true?AR_INFO.get(ch):null;
+  if(ai&&ai.form===2)x=cellX-0.5;
+  if(ai&&ai.form===1)x=cellX+CELL_W+0.5-g.adv;
   let y=baseY;
   // Pictographs are centred on the middle of the capitals rather than stood on
   // the line, which is how a sign of any shape sits best among letters.
   if(f.mode==='fit')y=baseY-capPx/2+(g.asc-g.desc)/2;
+  const rules=slugRules(f,g,ch,cellX,y,x);
   if(f.ink){
-    const s=inkSlug(f,g,ch);
-    ctx.drawImage(s.cvs,x-s.ox,y-s.oy);
+    const s=inkSlug(f,g,ch,x,y,rules);
+    ctx.drawImage(s.cvs,s.x0,s.y0);
     return;
   }
-  if(g.fill&&f.head)ctx.fillRect(cellX-0.5,y-f.head.top*g.px/100,CELL_W+1,f.head.h*g.px/100);
+  rules.forEach(r=>ctx.fillRect(r[0],r[1],r[2],r[3]));
   if(g.sx!==1){
     ctx.save();ctx.translate(x,y);ctx.scale(g.sx,1);
     ctx.fillText(glyphText(f,ch),0,0);
@@ -1149,12 +1304,32 @@ function inkNoise(x,y,s,sc){
 }
 let inkKeystroke=0;
 const inkLast={key:null,slug:null};
-function inkSlug(f,g,ch){
+// The rules a slug carries besides its letter, as rectangles on the sheet: the
+// Devanagari headline across the whole cell, and the Arabic joining stroke out
+// to each edge where the letter joins its neighbour — the right edge for one
+// joined to the letter before it, the left for one joined to the next.
+function slugRules(f,g,ch,cellX,y,x){
+  if(f.head&&g.fill)return[[cellX-0.5,y-f.head.top*g.px/100,CELL_W+1,f.head.h*g.px/100]];
+  if(f.join){
+    const i=AR_INFO.get(ch);if(!i)return[];
+    // From the edge of the cell to just inside the letter's own advance.
+    const top=y-f.join.top*g.px/100,h=f.join.h*g.px/100,r=[];
+    const gl=x+2,gr=x+g.adv-2,cl=cellX-0.5,cr=cellX+CELL_W+0.5;
+    if((i.form&1)&&cr>gr)r.push([gr,top,cr-gr,h]);
+    if(i.form>=2&&gl>cl)r.push([cl,top,gl-cl,h]);
+    return r;
+  }
+  return[];
+}
+function inkSlug(f,g,ch,x,y,rules){
   const key=inkKeystroke+'|'+ch;
   if(inkLast.key===key)return inkLast.slug;
   const pad=6;
-  const W=Math.ceil(g.left+g.right+2*pad),H=Math.ceil(g.asc+g.desc+2*pad);
-  const ox=g.left+pad,oy=g.asc+pad;
+  let l=x-g.left,r=x+g.right,t=y-g.asc,b=y+g.desc;
+  rules.forEach(q=>{l=Math.min(l,q[0]);r=Math.max(r,q[0]+q[2]);t=Math.min(t,q[1]);b=Math.max(b,q[1]+q[3]);});
+  const x0=Math.floor(l-pad),y0=Math.floor(t-pad);
+  const W=Math.ceil(r+pad)-x0,H=Math.ceil(b+pad)-y0;
+  const ox=x-x0,oy=y-y0;
   const cvs=document.createElement('canvas');cvs.width=W;cvs.height=H;
   const c=cvs.getContext('2d',{willReadFrequently:true});
   const text=glyphText(f,ch);
@@ -1164,6 +1339,7 @@ function inkSlug(f,g,ch){
   c.translate(ox,oy);c.scale(g.sx,1);
   c.fillText(text,0,0);
   c.setTransform(1,0,0,1,0,0);
+  rules.forEach(q=>c.fillRect(q[0]-x0,q[1]-y0,q[2],q[3]));
   c.filter='none';
   const im=c.getImageData(0,0,W,H),d=im.data;
   const wear=ch.codePointAt(0),ribbon=(Math.random()*1e6)|0;
@@ -1179,7 +1355,7 @@ function inkSlug(f,g,ch){
     d[i]=Math.max(0,Math.min(255,v*255));
   }
   c.putImageData(im,0,0);
-  inkLast.key=key;inkLast.slug={cvs,ox,oy};
+  inkLast.key=key;inkLast.slug={cvs,x0,y0};
   return inkLast.slug;
 }
 // Set while a layout's faces are being fetched, so a key struck in that moment
@@ -1188,6 +1364,10 @@ let layoutLoading=false;
 function typeCharacter(ch){
   if(!ch)return; // a blank key carries no slug
   if(!machineReady||layoutLoading||!canType())return;
+  // An Arabic slug joins the letter in the cell before it if that one reaches
+  // forward, and comes off in the shape that does.
+  if(AR_INFO.has(ch))ch=arAdjust(ch,arJoinsNext(cellStrikes.get(cellKey(cursorCol-1))));
+  if(!DEP_RE.test(ch))cellStrikes.set(cellKey(),ch);
   const x=cursorPxX();
   const y=cursorPxY();
   // Ink-on-paper effect: shadow for bleed, then crisp text
@@ -1491,6 +1671,9 @@ function mkC(kd){
   const isLetter=kd.l!==kd.u&&kd.l.toUpperCase()===kd.u;
   if(isLetter){
     el.innerHTML='<span class="kl kl-only">'+esc(kd.u)+'</span>';
+  }else if(kd.l&&kd.l===kd.u){
+    // The same slug on both cases (a Georgian letter): shown once.
+    el.innerHTML='<span class="kl kl-only">'+keyFace(kd.l)+'</span>';
   } else {
     // Symbol/number keys: show both, upper closer to lower
     el.innerHTML='<span class="ku">'+keyFace(kd.u)+'</span><span class="kl">'+keyFace(kd.l)+'</span>';
@@ -1552,6 +1735,12 @@ function keyFace(ch){
   if(!ch)return '';
   const g=GLYPHS[ch];
   if(g)return '<svg class="kg" viewBox="-2 8 40 92" aria-hidden="true"><path d="'+g.d+'"/></svg>';
+  // An Arabic shape as its letter held by joiners, so the keycap shows the
+  // shape the key strikes; a mark on a no-break space, so it shows without a
+  // dotted circle.
+  const i=AR_INFO.get(ch);
+  if(i)return esc((i.form&1?'\u200D':'')+i.base+(i.form>=2?'\u200D':''));
+  if(DEP_RE.test(ch))return esc('\u00A0'+ch);
   return esc(ch);
 }
 // Roll buttons (both sides, synced visually)
@@ -1991,7 +2180,7 @@ bindLever('paper-out',pullPageOut);
 // page the operator feeds in alike, rather than into the stock where a fed-in
 // page would replace it.
 const BLANK_SHEET='paper/blank-portrait.png';
-function blankPaper(){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,CANVAS_W,CANVAS_H);}
+function blankPaper(){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,CANVAS_W,CANVAS_H);cellStrikes.clear();}
 function drawWatermark(){
   ctx.save();
   ctx.font='bold 48px "Courier Prime",Courier,monospace';
@@ -2204,6 +2393,45 @@ function autoCols(toks){return toks.filter(t=>!t.over).length;}
 // what lets the line wrapping and the end of the page be decided by the same
 // rules the carriage enforces, and it bounds the run: compilation stops at the
 // last row, so an enormous file simply fills the sheet.
+// Direction. A line runs right to left when its first letter is Hebrew or
+// Arabic, and the typist turns the carriage round for it as an operator with a
+// machine of each kind would swap machines: before the return, so the return
+// lands at the right end. A line with no letters keeps the direction before it.
+const RTL_RE=/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+function lineDir(line){
+  for(const c of line){
+    if(!/\p{L}/u.test(c))continue;
+    return RTL_RE.test(c);
+  }
+  return null;
+}
+// The order the typist strikes a line in. Text is stored in reading order, and
+// on a right-to-left line a run of Latin or of digits still reads left to right
+// — so a right-to-left carriage strikes that run last character first, as a
+// typist does with a number in a Hebrew letter. Likewise a run of Hebrew or
+// Arabic on a left-to-right line. Brackets on the right-to-left side face the
+// other way (an opening one is struck as ")"), as the reader sees them.
+const MIRROR={'(':')',')':'(','[':']',']':'[','{':'}','}':'{','<':'>','>':'<','\u00AB':'\u00BB','\u00BB':'\u00AB'};
+function strikeOrder(line,rtl){
+  const cl=[];
+  for(const c of line){
+    if(cl.length&&/\p{M}/u.test(c))cl[cl.length-1]+=c;else cl.push(c);
+  }
+  const cls=c=>/\p{Nd}/u.test(c)?'L':RTL_RE.test(c)?'R':/\p{L}/u.test(c)?'L':'N';
+  const own=rtl?'R':'L',other=rtl?'L':'R';
+  const k=cl.map(c=>cls(c[0]));
+  const inRun=new Array(cl.length).fill(false);
+  let i=0;
+  while(i<cl.length){
+    if(k[i]!==other){i++;continue;}
+    let j=i,end=i;
+    while(j<cl.length&&k[j]!==own){if(k[j]===other)end=j;j++;}
+    const rev=cl.slice(i,end+1).reverse();
+    for(let m=i;m<=end;m++){cl[m]=rev[m-i];inRun[m]=true;}
+    i=end+1;
+  }
+  return cl.map((c,m)=>(rtl!==inRun[m])&&MIRROR[c]?MIRROR[c]:c).join('');
+}
 function autoCompile(text,startRow,startCol){
   const acts=[];
   const AUTO_MAX_COL=autoMaxCol(),AUTO_LINE_W=autoLineW();
@@ -2242,7 +2470,10 @@ function autoCompile(text,startRow,startCol){
   // back, so a file can be typed into the middle of a line — and it costs the
   // source's own column alignment for that first line, because the carriage is
   // not where the file thinks it is.
-  const resumed=col>INITIAL_COL;
+  // Each line is shaped (Arabic) and put in the order it is struck in; the
+  // direction of each is settled up front, so the carriage can be turned
+  // before the return that starts it.
+  let dir=carriageRTL;
   // Composed first, so an accented letter written as letter-plus-accent counts
   // as the one column it will take, the same as a precomposed one.
   const lines=String(text).normalize('NFC').replace(/\r\n?/g,'\n')
@@ -2252,8 +2483,15 @@ function autoCompile(text,startRow,startCol){
     .replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g,' ')
     .replace(/[\u200B-\u200D\u2060\uFEFF]/g,'')
     .split('\n');
+  const dirs=[];
+  {let d=dir;lines.forEach((l,i)=>{const x=lineDir(l);if(x!==null)d=x;dirs[i]=d;});}
+  if(lines.length&&dirs[0]!==dir){
+    dir=dirs[0];acts.push({t:'dir',rtl:dir});
+    if(col!==INITIAL_COL)col=COLS+1-col;
+  }
+  const resumed=col>INITIAL_COL;
   for(let li=0;li<lines.length&&!full;li++){
-    const line=lines[li];
+    const line=strikeOrder(arShape(lines[li]),dirs[li]);
     let i=0;
     let srcCol=0;   // 0-based column within the source line, tabs expanded
     // Nothing typed on this source line yet, and the source's own columns still
@@ -2320,7 +2558,10 @@ function autoCompile(text,startRow,startCol){
     if(full)break;
     // Line break after every line but the last, so a file that ends in a newline
     // does not leave the carriage a row further down than the text goes.
-    if(li<lines.length-1&&!cr())break;
+    if(li<lines.length-1){
+      if(dirs[li+1]!==dir){dir=dirs[li+1];acts.push({t:'dir',rtl:dir});}
+      if(!cr())break;
+    }
   }
   return{acts:acts,full:full};
 }
@@ -2344,6 +2585,9 @@ function autoHalt(){
   clearTimeout(autoTimer);autoTimer=null;
   autoActs=null;autoIdx=0;
   autoSetRunning(false);
+  // The typist may have turned the carriage for a line the other way; it is
+  // left the way the machine in it runs.
+  setCarriageDir(LAYOUTS[layoutId].rtl);
 }
 function autoAbort(){
   if(!autoRunning)return;
@@ -2365,6 +2609,7 @@ function autoStep(){
   else if(a.t==='bs'){doBackspace();autoFlash('Backspace',false);}
   else if(a.t==='sp'){doSpace();autoFlash('Space',false);d=AUTO_SPACE_MS;}
   else if(a.t==='tab'){doTab();autoFlash('Tab',false);d=AUTO_TAB_MS;}
+  else if(a.t==='dir'){setCarriageDir(a.rtl);d=AUTO_SPACE_MS;}
   else if(a.t==='cr'){
     const before=cursorRow;
     doCR();autoFlash('Enter',false);d=AUTO_CR_MS;
@@ -2465,6 +2710,10 @@ const SAMPLES=[
   ['paper/samples/sanskrit-gita.txt','Bhagavad Gita 1.1 \u2014 Sanskrit'],
   ['paper/samples/cuneiform-gilgamesh.txt','Gilgamesh I.1 \u2014 Akkadian cuneiform'],
   ['paper/samples/cuneiform-hammurabi.txt','Code of Hammurabi \u00A71 \u2014 cuneiform'],
+  ['paper/samples/greek-iliad.txt','Iliad 1.1\u20135 \u2014 Greek'],
+  ['paper/samples/hebrew-genesis.txt','Genesis 1:1\u20133 \u2014 Hebrew'],
+  ['paper/samples/arabic-fatiha.txt','al-Fatiha \u2014 Arabic'],
+  ['paper/samples/georgian-rustaveli.txt','The Knight in the Panther\u2019s Skin \u2014 Georgian'],
   ['paper/samples/egyptian-book-of-the-dead-ani.txt','Book of the Dead of Ani \u2014 hieroglyphs'],
   ['paper/samples/linear-b-pylos-tripods.txt','Pylos tripod tablet \u2014 Linear B'],
   ['paper/samples/linear-a-libation.txt','Libation formula \u2014 Linear A']];
@@ -2509,6 +2758,7 @@ function setLayout(id){
   loadFacesFor(layoutChars(id)).then(()=>{if(layoutId===id){layoutLoading=false;buildKB();uSL();}});
   try{localStorage.setItem(LAYOUT_STORE,id);}catch(e){}
   applyLayoutMaps();
+  setCarriageDir(LAYOUTS[id].rtl);
   buildKB();uSL();
   const vx=viewX,vy=viewY,vs=viewScale;
   layout();
@@ -2730,7 +2980,7 @@ flex:0 0 auto;height:var(--key-size,32px);align-items:center}
   border-radius:50% 50% 50% 50% / 55% 55% 45% 45%;background:#f5f0e8;
 border:2px solid #999;display:flex;flex-direction:column;align-items:center;
 justify-content:center;cursor:pointer;font-size:12px;
-font-family:'Courier Prime','PT Mono','Tiro Devanagari Sanskrit','Noto Sans Cuneiform','Noto Sans Egyptian Hieroglyphs','Noto Sans Linear A','Noto Sans Linear B','Courier New',monospace;font-weight:bold;color:#222;
+font-family:'Courier Prime','PT Mono','Cousine','Noto Naskh Arabic','Noto Serif Georgian','Tiro Devanagari Sanskrit','Noto Sans Cuneiform','Noto Sans Egyptian Hieroglyphs','Noto Sans Linear A','Noto Sans Linear B','Courier New',monospace;font-weight:bold;color:#222;
 box-shadow:1px 1px 2px rgba(0,0,0,0.3);transition:background .05s,transform .05s;
 -webkit-tap-highlight-color:transparent;overflow:hidden;padding-top:2px;padding-bottom:0}
 /* digit/symbol keys: no override needed now */

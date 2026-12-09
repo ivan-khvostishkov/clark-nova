@@ -65,13 +65,22 @@ print, post.
 - **The machine's own keyboard**, not the OS layout: `½ ¼ ¢ @`, `"` on shift-2,
   no separate number pad, no autocorrect, no dead keys.
 - **Swappable type baskets.** The keyboard can be switched on the Layout tab
-  of the About dialog. Sixteen layouts in three groups. Typewriters: **Clark Nova** (the original),
+  of the About dialog. Twenty layouts in three groups. Typewriters: **Clark Nova** (the original),
   **US English**, **Dvorak**, **Dvorak left hand**, **Dvorak right hand**,
   **German** (QWERTZ), **Russian (ЙЦУКЕН)** and, for fun, **Russian (ЙІУКЕН,
   pre-1917)** — the typewriter before the spelling reform, with І, Ѣ, Ц and Э
   in the digit row, and no 1, 3 or 0 (the typist strikes І, З and О for them,
   as typists did). Its letters follow the period machines; the punctuation on
-  its digit row is a reconstruction.
+  its digit row is a reconstruction. Then four old alphabets still written
+  today: **Greek**, **Hebrew**, **Arabic** and **Georgian**, each on the keys of
+  its own typewriter. The Hebrew and Arabic machines run right to left: the
+  carriage starts at the right margin, the margin stop and bell are at the
+  left, and Backspace moves right. An Arabic key strikes its letter's joining
+  shape and, on shift, its ending shape, as Arabic typewriters did; the machine
+  picks initial or medial, final or isolated, by whether the cell before holds
+  a letter that reaches forward, and each slug's joining stroke is ruled out to
+  the edge of its cell so a word runs together. Greek accents and Hebrew vowel
+  points are marks, set over their letter with Backspace.
   Ancient scripts, each in its own face: **Sanskrit** (Devanagari, after
   InScript, with the Vedic signs), **Cuneiform** (by sound: Ca on a consonant's
   key, Ci or Cu on shift, numerals along the top), **Egyptian Hieroglyphs** (the
@@ -164,6 +173,12 @@ typescript, ready to print.
   thing (an em dash as `--`, smart quotes as straight ones, an accented letter as
   its bare one) and skips what has nothing near. The pre-1917 Russian layout
   keeps its own habit of striking І, З and О for 1, 3 and 0.
+- **Right-to-left lines get a right-to-left carriage.** A line whose first
+  letter is Hebrew or Arabic is struck from the right margin, the typist
+  turning the carriage round before the return, as if swapping machines; a
+  number or a Latin word inside such a line is struck from its last character,
+  and brackets face the way a reader sees them. Arabic is shaped as it is
+  read: each letter in the form its neighbours call for, lam-alef as one slug.
 - **Combining marks are typed as a typist would.** A Devanagari vowel sign under
   or over its letter is struck by backing the carriage up a space first; the
   short i, which stands before its consonant on the page, is struck first.
@@ -175,7 +190,9 @@ typescript, ready to print.
   syllabically), the opening of the hymn to Ra from the Book of the Dead of
   Ani, the Pylos tripod tablet Ta 641
   and Athena from Knossos V 52 in Linear B, and the libation formula of
-  IO Za 2 in Linear A. Each sample holds the script alone, as its scribe
+  IO Za 2 in Linear A, the opening of the Iliad in polytonic Greek, Genesis
+  1:1-3 with the Hebrew vowel points, al-Fatiha in Arabic, and the first
+  stanza of Rustaveli's The Knight in the Panther's Skin in Georgian. Each sample holds the script alone, as its scribe
   wrote it, so the typist strikes nothing but the old signs; its source,
   transliteration and translation are in a `.about.txt` note beside it.
 - The **keyboard is locked** while it works and the pad drains from teal to grey.

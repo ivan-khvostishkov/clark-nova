@@ -2,7 +2,7 @@
 // the cache name suffix, so changing it is what makes clients drop the old
 // bundle. The build workflow and the About dialog both read it back from here,
 // so it must stay a plain quoted literal on one line.
-const VERSION = '580';
+const VERSION = '581';
 const CACHE_PREFIX = 'clark-nova-v';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const ASSETS = [
@@ -24,6 +24,10 @@ const ASSETS = [
   '/paper/test-page-ru.txt',
   '/paper/test-page-ru-1917.txt',
   '/paper/test-page-sanskrit.txt',
+  '/paper/test-page-greek.txt',
+  '/paper/test-page-hebrew.txt',
+  '/paper/test-page-arabic.txt',
+  '/paper/test-page-georgian.txt',
   '/paper/test-page-cuneiform.txt',
   '/paper/test-page-egyptian.txt',
   '/paper/test-page-linear-a.txt',
@@ -36,6 +40,14 @@ const ASSETS = [
   '/paper/samples/cuneiform-gilgamesh.about.txt',
   '/paper/samples/cuneiform-hammurabi.txt',
   '/paper/samples/cuneiform-hammurabi.about.txt',
+  '/paper/samples/greek-iliad.txt',
+  '/paper/samples/greek-iliad.about.txt',
+  '/paper/samples/hebrew-genesis.txt',
+  '/paper/samples/hebrew-genesis.about.txt',
+  '/paper/samples/arabic-fatiha.txt',
+  '/paper/samples/arabic-fatiha.about.txt',
+  '/paper/samples/georgian-rustaveli.txt',
+  '/paper/samples/georgian-rustaveli.about.txt',
   '/paper/samples/egyptian-book-of-the-dead-ani.txt',
   '/paper/samples/egyptian-book-of-the-dead-ani.about.txt',
   '/paper/samples/linear-b-pylos-tripods.txt',
@@ -51,7 +63,7 @@ const ASSETS = [
   '/audio/COMType_Typewriter%20Shit%20Press%20Release%2037%20DPA4060_PMSFX_CWT.wav',
   '/audio/COMType_Typewritter%20Roller%20Knob%20Movement%20208%20DPA4060_PMSFX_CWT.wav',
   '/audio/COMType_Typewritter%20Lever%20182%20DPA4060_PMSFX_CWT.wav',
-  'https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&family=PT+Mono&family=Tiro+Devanagari+Sanskrit&family=Noto+Sans+Cuneiform&family=Noto+Sans+Egyptian+Hieroglyphs&family=Noto+Sans+Linear+A&family=Noto+Sans+Linear+B&family=EB+Garamond:ital,wght@1,500;1,700&display=swap'
+  'https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&family=PT+Mono&family=Cousine:wght@400&family=Noto+Naskh+Arabic&family=Noto+Serif+Georgian&family=Tiro+Devanagari+Sanskrit&family=Noto+Sans+Cuneiform&family=Noto+Sans+Egyptian+Hieroglyphs&family=Noto+Sans+Linear+A&family=Noto+Sans+Linear+B&family=EB+Garamond:ital,wght@1,500;1,700&display=swap'
 ];
 
 self.addEventListener('install', event => {

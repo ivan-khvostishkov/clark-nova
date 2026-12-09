@@ -1,0 +1,11 @@
+Homer, Iliad, book 1, lines 1-5 -- the opening invocation
+(polytonic Greek, as printed in the standard editions)
+Menin aeide thea Peleiadeo Achileos ...
+"Sing, goddess, the wrath of Achilles son of Peleus, the
+accursed wrath that brought the Achaeans countless pains,
+and hurled down to Hades many mighty souls of heroes, and
+made their bodies the prey of dogs and of all the birds;
+and the will of Zeus was being fulfilled."
+
+The file greek-iliad.txt holds only the script itself, as a
+scribe would have written it: give it to the typist.
