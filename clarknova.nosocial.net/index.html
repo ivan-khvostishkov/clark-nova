@@ -259,7 +259,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 </div>
 <div class="help-pane" data-pane="layout">
 <div class="help-sec"><b>Layout:</b> pick the keyboard the machine carries.<span class="help-blk" id="layout-pick"></span></div>
-<div class="help-sec"><b>Keyboard:</b> Each layout puts its own characters on the keys &mdash; on screen and on your physical keyboard alike, by key position, whatever your system layout is &mdash; and the typist strikes only what the layout has. The sheet stays in the platen when you swap, so one page can carry more than one script. On German, <b>^ &#180; `</b> are dead keys: they print without moving the carriage, so the next letter lands under the accent.<span class="help-blk"><b>One hand:</b> Dvorak left hand and Dvorak right hand pull the whole alphabet over to one side of the board, the commonest letters onto that hand's home row &mdash; on a phone, all of it within reach of the thumb of the hand that holds it.</span><span class="help-blk"><b>Before 1917:</b> Russian (&#1049;&#1030;&#1059;&#1050;&#1045;&#1053;) is the pre-reform typewriter &mdash; &#1030; where &#1062; is now, &#1062; and &#1069; up in the digit row, &#1122; beside &#1063;. It has no 1, 3 or 0: strike &#1030;, &#1047; and &#1054;, as typists did, and the typist does it for you.</span></div>
+<div class="help-sec"><b>Keyboard:</b> Each layout puts its own characters on the keys &mdash; on screen and on your physical keyboard alike, by key position, whatever your system layout is &mdash; and the typist strikes only what the layout has. The sheet stays in the platen when you swap, so one page can carry more than one script.<span class="help-blk"><b>One hand:</b> Dvorak left hand and Dvorak right hand pull the whole alphabet over to one side of the board, the commonest letters onto that hand's home row &mdash; on a phone, all of it within reach of the thumb of the hand that holds it.</span><span class="help-blk"><b>Before 1917:</b> Russian (&#1049;&#1030;&#1059;&#1050;&#1045;&#1053;) is the pre-reform typewriter &mdash; &#1030; where &#1062; is now, &#1062; and &#1069; up in the digit row, &#1122; beside &#1063;. It has no 1, 3 or 0: strike &#1030;, &#1047; and &#1054;, as typists did, and the typist does it for you.</span></div>
 </div>
 <div class="help-pane" data-pane="aim">
 <div class="help-sec"><b>Aim:</b> A key only types when the press lands near its centre. A press on the key border, in a gap between keys, or off-centre is a miss and types nothing.<br>After a miss the keyboard pauses for a second, and every further tap restarts that pause &mdash; stop, wait, then carry on.</div>
@@ -507,26 +507,25 @@ function kRow(codes,lower,upper){
   if(l.length!==codes.length||u.length!==codes.length)throw new Error('layout row '+lower);
   return codes.map((c,i)=>({l:l[i],u:u[i],c:c}));
 }
-// dead: accent keys that strike without moving the carriage, as on a German
-// machine, so the letter typed next lands under the accent. test: the test page
-// written for this basket of type.
+// test: the test page written for this basket of type. Every key on every
+// layout strikes and moves the carriage on, accents included.
 const LAYOUTS={
-  clarknova:{name:'Clark Nova (original)',short:'Clark Nova',test:'paper/test-page.txt',rows:[
+  clarknova:{name:'Clark Nova (original)',test:'paper/test-page.txt',rows:[
     kRow(KC_TOP.slice(1),'1234567890-=','!"#$%_&\'()*+'),
     kRow(KC_Q.slice(0,11),'qwertyuiop½','QWERTYUIOP¼'),
     kRow(KC_A.slice(0,11),'asdfghjkl;¢','ASDFGHJKL:@'),
     kRow(KC_Z.slice(1),'zxcvbnm,./','ZXCVBNM,.?')]},
-  us:{name:'US English',short:'US',test:'paper/test-page-us.txt',rows:[
+  us:{name:'US English',test:'paper/test-page-us.txt',rows:[
     kRow(KC_TOP,'`1234567890-=','~!@#$%^&*()_+'),
     kRow(KC_Q,'qwertyuiop[]\\','QWERTYUIOP{}|'),
     kRow(KC_A.slice(0,11),'asdfghjkl;\'','ASDFGHJKL:"'),
     kRow(KC_Z.slice(1),'zxcvbnm,./','ZXCVBNM<>?')]},
-  de:{name:'German',short:'Deutsch',test:'paper/test-page-de.txt',dead:'^´`',rows:[
+  de:{name:'German',test:'paper/test-page-de.txt',rows:[
     kRow(KC_TOP,'^1234567890ß´','°!"§$%&/()=?`'),
     kRow(KC_Q.slice(0,12),'qwertzuiopü+','QWERTZUIOPÜ*'),
     kRow(KC_A,'asdfghjklöä#','ASDFGHJKLÖÄ\''),
     kRow(KC_Z,'<yxcvbnm,.-','>YXCVBNM;:_')]},
-  ru:{name:'Russian (ЙЦУКЕН)',short:'ЙЦУКЕН',test:'paper/test-page-ru.txt',rows:[
+  ru:{name:'Russian (ЙЦУКЕН)',test:'paper/test-page-ru.txt',rows:[
     kRow(KC_TOP,'ё1234567890-=','Ё!"№;%:?*()_+'),
     kRow(KC_Q,'йцукенгшщзхъ\\','ЙЦУКЕНГШЩЗХЪ/'),
     kRow(KC_A.slice(0,11),'фывапролджэ','ФЫВАПРОЛДЖЭ'),
@@ -536,14 +535,14 @@ const LAYOUTS={
   // Ѵ. No 1, 3 or 0 either — a typist struck І, З and О for them, and so does
   // the typist here (AUTO_SUBST). The letters are as the machines had them; the
   // punctuation on the digit row is a reconstruction.
-  ru_old:{name:'Russian (ЙІУКЕН, pre-1917)',short:'ЙІУКЕН · 1917',test:'paper/test-page-ru-1917.txt',rows:[
+  ru_old:{name:'Russian (ЙІУКЕН, pre-1917)',test:'paper/test-page-ru-1917.txt',rows:[
     kRow(KC_TOP.slice(1),'№2456789цэ-=','!";%:?()ЦЭ_+'),
     kRow(KC_Q.slice(0,12),'йіукенгшщзхъ','ЙІУКЕНГШЩЗХЪ'),
     kRow(KC_A.slice(0,11),'фывапролдж.','ФЫВАПРОЛДЖ,'),
     kRow(KC_Z.slice(1),'ячѣсмитьбю','ЯЧѢСМИТЬБЮ')]},
   // Dvorak, 1936: the vowels under the left hand's home row and the commonest
   // consonants under the right, so the hands alternate.
-  dvorak:{name:'Dvorak',short:'Dvorak',test:'paper/test-page-dvorak.txt',rows:[
+  dvorak:{name:'Dvorak',test:'paper/test-page-dvorak.txt',rows:[
     kRow(KC_TOP,'`1234567890[]','~!@#$%^&*(){}'),
     kRow(KC_Q,'\',.pyfgcrl/=\\','"<>PYFGCRL?+|'),
     kRow(KC_A.slice(0,11),'aoeuidhtns-','AOEUIDHTNS_'),
@@ -552,12 +551,12 @@ const LAYOUTS={
   // pulled over to that hand's side of the board, the commonest ones onto its
   // home row, and the digits pushed out to the far side. On a phone that is the
   // whole alphabet within reach of the thumb of the hand holding it.
-  dvorak_l:{name:'Dvorak (left hand)',short:'Dvorak · left hand',test:'paper/test-page-dvorak-left.txt',rows:[
+  dvorak_l:{name:'Dvorak (left hand)',test:'paper/test-page-dvorak-left.txt',rows:[
     kRow(KC_TOP,'`[]/pfmlj4321','~{}?PFMLJ$#@!'),
     kRow(KC_Q,';qbyurso.65=\\',':QBYURSO>^%+|'),
     kRow(KC_A.slice(0,11),'-kcdtheaz87','_KCDTHEAZ*&'),
     kRow(KC_Z.slice(1),'\'xgvwni,09','"XGVWNI<)(')]},
-  dvorak_r:{name:'Dvorak (right hand)',short:'Dvorak · right hand',test:'paper/test-page-dvorak-right.txt',rows:[
+  dvorak_r:{name:'Dvorak (right hand)',test:'paper/test-page-dvorak-right.txt',rows:[
     kRow(KC_TOP,'`1234jlmfp/[]','~!@#$JLMFP?{}'),
     kRow(KC_Q,'56q.orsuyb;=\\','%^Q>ORSUYB:+|'),
     kRow(KC_A.slice(0,11),'78zaehtdck-','&*ZAEHTDCK_'),
@@ -567,7 +566,7 @@ const LAYOUT_ORDER=['clarknova','us','dvorak','dvorak_l','dvorak_r','de','ru','r
 const LAYOUT_STORE='clarknova.layout';
 let layoutId='clarknova';
 try{const v=localStorage.getItem(LAYOUT_STORE);if(v&&LAYOUTS[v])layoutId=v;}catch(e){}
-let keyRows=[],codeToKey={},charToKey={},deadChars=new Set();
+let keyRows=[],codeToKey={},charToKey={};
 // The same map read both ways: code -> key for the physical keyboard, and
 // character -> which key carries it and whether it needs shift, which the typist
 // uses to light up the key a hand would have pressed — and to know what it can
@@ -575,7 +574,6 @@ let keyRows=[],codeToKey={},charToKey={},deadChars=new Set();
 function applyLayoutMaps(){
   const L=LAYOUTS[layoutId];
   keyRows=L.rows;codeToKey={};charToKey={};
-  deadChars=new Set(Array.from(L.dead||''));
   keyRows.forEach(r=>r.forEach(k=>{codeToKey[k.c]=k;}));
   keyRows.forEach(r=>r.forEach(k=>{
     if(!(k.l in charToKey))charToKey[k.l]={c:k.c,s:false};
@@ -739,9 +737,6 @@ function typeCharacter(ch){
   ctx.restore();
   addInkSpeck(x,y);
   playKeystroke();
-  // A dead key strikes and leaves the carriage where it was, so the next letter
-  // lands under the accent — the way a German machine puts é together.
-  if(deadChars.has(ch)){updateCursor();return;}
   if(cursorCol>=HARD_RIGHT){updateCursor();return;}
   const oc=cursorCol;cursorCol++;
   if(cursorCol>RIGHT_MARGIN&&!marginReleased)cursorCol=RIGHT_MARGIN+1;
@@ -1002,8 +997,6 @@ function buildKB(){
   const r5=mkR();r5.classList.add('space-row');spaceRow=r5;
   const spKey=mkS('','Space',8);spKey.dataset.wide='1';
   spKey.classList.add('spacebar');
-  // The space bar carries the name of the type basket, as a maker's label would.
-  spKey.querySelector('.label').textContent=LAYOUTS[layoutId].short;
   spKey.style.flex='0 0 38%';spKey.style.maxWidth='38%'; // overrides mkS width
   kb.appendChild(r5);r5.appendChild(spKey);
   keyboardArea.innerHTML='';keyboardArea.appendChild(kb);
@@ -1636,9 +1629,8 @@ const AUTO_SRC_TAB=5;
 //   2. the nearest thing the basket does carry (AUTO_SUBST): an em dash as the
 //      two hyphens a typist would use, brackets as parentheses, smart quotes as
 //      straight ones — each part of a stand-in checked against the basket too;
-//   3. an accented letter taken apart: on a basket with dead accent keys (the
-//      German one) the accent is struck first and the letter under it, so é
-//      comes out as ´ then e; elsewhere the bare letter is struck;
+//   3. an accented letter the layout has no key for, struck as its bare
+//      letter: é as e on a keyboard with no é;
 //   4. nothing at all. A character with no sensible stand-in is skipped rather
 //      than silently replaced with a wrong glyph.
 const AUTO_SUBST={
@@ -1655,28 +1647,15 @@ const AUTO_SUBST={
   // typists did: І for one, З for three, О for zero.
   '1':'\u0406','3':'\u0417','0':'\u041E'
 };
-// Combining accents (from an NFD split) and the dead key that strikes each one.
-const AUTO_DEAD_OF={'\u0301':'\u00B4','\u0300':'`','\u0302':'^'};
 function autoMapChar(ch){
-  if(ch in charToKey){
-    // An accent standing on its own, as in a quoted ^, still takes a column:
-    // dead key and then the space bar, as a typist would set it.
-    return deadChars.has(ch)?ch+' ':ch;
-  }
+  if(ch in charToKey)return ch;
   if(ch in AUTO_SUBST){
     let out='';
-    for(const c of AUTO_SUBST[ch])if(c===' '||c in charToKey)out+=deadChars.has(c)?c+' ':c;
+    for(const c of AUTO_SUBST[ch])if(c===' '||c in charToKey)out+=c;
     return out;
   }
-  const parts=Array.from(ch.normalize('NFD'));
-  if(parts.length>1&&parts[0] in charToKey&&!deadChars.has(parts[0])){
-    let acc='';
-    for(const m of parts.slice(1)){
-      const d=AUTO_DEAD_OF[m];
-      if(d&&deadChars.has(d)&&d in charToKey)acc+=d;
-    }
-    return acc+parts[0];
-  }
+  const base=ch.normalize('NFD')[0];
+  if(base!==ch&&base in charToKey)return base;
   return '';
 }
 function autoMapText(s){
@@ -1684,11 +1663,8 @@ function autoMapText(s){
   for(const ch of s)out+=autoMapChar(ch);
   return out;
 }
-// Columns a mapped word takes on the line: a dead key strikes in the column of
-// the letter after it, so it takes none of its own.
-function autoCols(word){
-  let n=0;for(const c of word)if(!deadChars.has(c))n++;return n;
-}
+// Columns a mapped word takes on the line: one per character.
+function autoCols(word){return Array.from(word).length;}
 
 // Compiling. The whole run is worked out up front as a list of key presses,
 // starting from where the carriage actually is, because the typist is the only
@@ -1727,8 +1703,7 @@ function autoCompile(text,startRow,startCol){
     if(ch===' '){acts.push({t:'sp'});col++;return;}
     const k=charToKey[ch];
     if(!k)return;
-    acts.push({t:'ch',ch:ch,c:k.c,s:k.s});
-    if(!deadChars.has(ch))col++;
+    acts.push({t:'ch',ch:ch,c:k.c,s:k.s});col++;
   }
   // A run starts wherever the carriage stands. On a sheet already half typed the
   // typist carries straight on from the cursor instead of winding the carriage
@@ -1801,8 +1776,7 @@ function autoCompile(text,startRow,startCol){
         aligned=false;
       }
       // Struck a character at a time, returning the carriage whenever the line
-      // is used up. A dead key never ends a line: it takes no column, so the
-      // letter it belongs to is always struck in the same column after it.
+      // is used up.
       for(const ch of word){
         if(col>AUTO_MAX_COL){if(!cr())break;aligned=false;}
         strike(ch);
@@ -2108,9 +2082,6 @@ height:calc(var(--key-size,32px) * 0.8) !important;margin:0 3px;padding-top:4px;
 .kb-row.space-row{height:var(--space-h,22px);margin-top:var(--kb-space-gap,4px)}
 .key.spacebar{height:var(--space-h,22px) !important;border-radius:6px;aspect-ratio:auto;
 padding-top:0}
-/* The name of the type basket on the space bar, faint, like a maker's label. */
-.key.spacebar .label{font-size:8px;color:#9a958c;letter-spacing:1px;font-weight:normal}
-.key.spacebar.pressed .label{color:#ccc}
 /* Make keyboard bigger on small screens */
 @media(max-width:600px){
   .keyboard{max-width:100%}

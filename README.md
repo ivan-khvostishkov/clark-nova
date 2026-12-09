@@ -67,15 +67,15 @@ print, post.
 - **Swappable type baskets.** The keyboard can be switched, in the About dialog,
   to one of eight layouts on its own Layout tab: **Clark Nova** (the original),
   **US English**, **Dvorak**, **Dvorak left hand**, **Dvorak right hand**,
-  **German** (QWERTZ, with ``^ ´ ` `` as dead keys that strike without moving
-  the carriage), **Russian (ЙЦУКЕН)** and, for fun, **Russian (ЙІУКЕН,
+  **German** (QWERTZ), **Russian (ЙЦУКЕН)** and, for fun, **Russian (ЙІУКЕН,
   pre-1917)** — the typewriter before the spelling reform, with І, Ѣ, Ц and Э
   in the digit row, and no 1, 3 or 0 (the typist strikes І, З and О for them,
   as typists did). Its letters follow the period machines; the punctuation on
   its digit row is a reconstruction. Keys are matched by position, so your physical keyboard
   types the chosen layout whatever your OS is set to, and the sheet stays in the
   platen when you switch, so one page can carry several scripts. The choice is
-  remembered, and the space bar carries its name.
+  remembered. Every key strikes and moves the carriage on; there are no dead
+  keys on any layout.
 - **One-handed typing.** The two one-handed Dvorak layouts pull the whole
   alphabet to one side of the board, the commonest letters onto that hand's
   home row. On a phone that puts every letter within reach of the thumb of the
@@ -142,8 +142,7 @@ typescript, ready to print.
   is struck if the current layout has a key for it. If not, the typist uses the
   nearest thing the layout does have: brackets become parentheses, an em dash
   becomes `--`, smart quotes become straight ones, `ß` becomes `ss`. An accented
-  letter is put together from a dead accent key where the layout has one (`é` on
-  German is `´` then `e`), and otherwise struck as its bare letter. Anything with
+  letter the layout has no key for is struck as its bare letter (`é` as `e`). Anything with
   no sensible stand-in is skipped rather than printed wrong, so Latin text on
   the Russian keyboard leaves only spaces and punctuation.
 - **A test page per layout** (`paper/test-page*.txt`): every key in both cases
