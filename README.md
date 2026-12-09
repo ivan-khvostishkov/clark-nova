@@ -64,6 +64,21 @@ print, post.
   slight bleed under it.
 - **The machine's own keyboard**, not the OS layout: `½ ¼ ¢ @`, `"` on shift-2,
   no separate number pad, no autocorrect, no dead keys.
+- **Swappable type baskets.** The keyboard can be switched, in the About dialog,
+  to one of seven layouts: **Clark Nova** (the original), **US English**,
+  **Dvorak**, **Dvorak left hand**, **Dvorak right hand**, **German** (QWERTZ,
+  with ``^ ´ ` `` as dead keys that strike without moving the carriage) and
+  **Russian** (ЙЦУКЕН). Keys are matched by position, so your physical keyboard
+  types the chosen layout whatever your OS is set to, and the sheet stays in the
+  platen when you switch, so one page can carry several scripts. The choice is
+  remembered, and the space bar carries its name.
+- **One-handed typing.** The two one-handed Dvorak layouts pull the whole
+  alphabet to one side of the board, the commonest letters onto that hand's
+  home row. On a phone that puts every letter within reach of the thumb of the
+  hand holding it.
+- **Cyrillic type.** Special Elite has no Cyrillic, so Russian strikes in
+  PT Mono, scaled to Special Elite's cap height and set on its baseline so mixed
+  lines stay level.
 - **Carriage discipline.** Home column 11. Bell at column 63. Right margin stop at
   71, where the carriage refuses to go further until you press margin release.
   Hard stop at column 80, where further strikes print in place. Tab stops every
@@ -119,10 +134,16 @@ typescript, ready to print.
   space — and a tab in the file is one TAB press, because the machine's stops are
   five columns apart. Internal gaps are reproduced the same way, so a table in
   the file stays a table on the page.
-- Characters the machine carries no slug for are struck as the nearest thing it
-  has: brackets and braces become parentheses, an em dash becomes `--`, smart
-  quotes become straight ones. Anything with no sensible stand-in is skipped
-  rather than printed wrong.
+- **The file is matched to the keyboard in the machine.** Each UTF-8 character
+  is struck if the current layout has a key for it. If not, the typist uses the
+  nearest thing the layout does have: brackets become parentheses, an em dash
+  becomes `--`, smart quotes become straight ones, `ß` becomes `ss`. An accented
+  letter is put together from a dead accent key where the layout has one (`é` on
+  German is `´` then `e`), and otherwise struck as its bare letter. Anything with
+  no sensible stand-in is skipped rather than printed wrong, so Latin text on
+  the Russian keyboard leaves only spaces and punctuation.
+- **A test page per layout** (`paper/test-page*.txt`): every key in both cases
+  and a pangram in the layout's language.
 - The **keyboard is locked** while it works and the pad drains from teal to grey.
   Pressing any key takes the machine back — that key stops the typist and types
   nothing. At the bottom of the page it stops on its own.

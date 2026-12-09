@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#5ab4ac">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&family=EB+Garamond:ital,wght@1,500;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&family=PT+Mono&family=EB+Garamond:ital,wght@1,500;1,700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;background:#1a1a1a;
@@ -57,6 +57,11 @@ border:1px solid #7a5768;border-radius:4px;padding:5px 18px;font-size:10px;
 text-decoration:none}
 .hd-heart{color:#e06a9c}
 .help-foot-note{color:#777;font-size:9px;margin-top:6px}
+/* Keyboard layout picker: one button per type basket, the one in the machine lit. */
+#layout-pick{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.layout-opt{background:#333;color:#aaa;border:1px solid #484848;border-radius:5px;
+padding:4px 8px;font:inherit;font-size:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.layout-opt.on{background:#2f4f4c;color:#e6f4f2;border-color:#5ab4ac}
 #canvas-area{flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;background:#2a2a2a;position:relative}
 #vp-row{flex:1;display:flex;align-items:stretch;overflow:hidden;position:relative}
 #paper-viewport{flex:1;overflow:hidden;position:relative;cursor:grab}
@@ -250,6 +255,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-pane on" data-pane="typing">
 <div class="help-sec"><b>Desktop:</b> Type with keyboard &mdash; keys light up. Shift = hold Shift | Lock = Shift+LCtrl | Enter = CR | BS = move left (no erase) | Tab = next stop | RCtrl = margin release | &uarr;&darr; = roll paper | Scroll = zoom | Drag = pan</div>
 <div class="help-sec"><b>Mobile:</b> Tap keys to type | Pinch = zoom | Drag = pan | Hold Shift + tap key = uppercase | &#9650;&#9660; = roll paper</div>
+<div class="help-sec"><b>Keyboard:</b> The type basket the machine carries. Each one puts its own characters on the keys &mdash; on screen and on your physical keyboard alike, by key position, whatever your system layout is &mdash; and the typist strikes only what the basket has. The sheet stays in the platen when you swap, so one page can carry more than one script. On the German basket <b>^ &#180; `</b> are dead keys: they print without moving the carriage, so the next letter lands under the accent.<span class="help-blk"><b>One hand:</b> Dvorak left hand and Dvorak right hand pull the whole alphabet over to one side of the board, the commonest letters onto that hand's home row &mdash; on a phone, all of it within reach of the thumb of the hand that holds it.</span><span class="help-blk" id="layout-pick"></span></div>
 <div class="help-sec"><b>Rules:</b> Characters are permanent (ink). BS moves cursor back for overstriking. Bell at col <span class="hp-bell">63</span>. Margin stop at <span class="hp-stop">71</span> &mdash; press MR to continue. Hard stop at <span class="hp-hard">80</span> (prints in place). Reload = fresh sheet.</div>
 </div>
 <div class="help-pane" data-pane="aim">
@@ -262,12 +268,13 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-sec"><b>Margins:</b> The top one shows in where the carriage starts. The bottom one is the faint credit at the foot of the sheet &mdash; printed on the paper, not typed, and marking about where the type should stop. The machine itself prints nothing on a page but the type and its own watermark, which is a shade off white and meant not to be seen.</div>
 </div>
 <div class="help-pane" data-pane="typist">
-<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a <i>.txt</i> file out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so the file comes off the platen as real typescript.<br>It keeps the carriage honest: lines wrap at the right margin, leading blanks are typed as TAB and spaces, and characters the machine has no slug for (brackets, dashes, smart quotes) are struck as the nearest thing it carries. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom of the page it stops on its own.</div>
-<div class="help-sec"><b>Test page:</b> What a typewriter is given when somebody wants to see whether it works &mdash; the machine's name, every key it carries in both cases, and a pangram to read the type off.<span class="help-blk"><button class="help-act" id="type-test">&#9654; Type the test page</button> &mdash; the typist takes the keyboard and types it out from where the carriage stands.</span><span class="help-blk"><a class="help-link" href="paper/test-page.txt" download>Download test-page.txt</a> &mdash; the plain text file it is typing, to keep as an example of what the typist feeds on.</span></div>
+<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a <i>.txt</i> file out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so the file comes off the platen as real typescript.<br>It keeps the carriage honest: lines wrap at the right margin, leading blanks are typed as TAB and spaces, and every character in the file is matched to the keyboard in the machine &mdash; struck if a key carries it, as the nearest thing the keyboard has if not (brackets, dashes, smart quotes, an accented letter as its bare one), and skipped if there is nothing near. Latin text on a Russian keyboard comes out as blank space and punctuation; switch the keyboard to match the file. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom of the page it stops on its own.</div>
+<div class="help-sec"><b>Test page:</b> What a typewriter is given when somebody wants to see whether it works &mdash; the machine's name, every key it carries in both cases, and a pangram to read the type off.<span class="help-blk"><button class="help-act" id="type-test">&#9654; Type the test page</button> &mdash; the typist takes the keyboard and types it out from where the carriage stands.</span><span class="help-blk"><a class="help-link" id="test-dl" href="paper/test-page.txt" download>Download test-page.txt</a> &mdash; the plain text file it is typing, to keep as an example of what the typist feeds on.</span></div>
 </div>
 <div class="help-foot">
 <a class="help-donate" href="https://github.com/sponsors/ivan-khvostishkov" target="_blank" rel="noopener"><span class="hd-heart">&hearts;</span> Donate</a>
-<div class="help-foot-note">Keeps the machine running and hosted.</div>
+<div class="help-foot-note">Keeps the little robot typist at its keys, and the machine open to anyone who wants to write on it.</div>
+<div class="help-foot-note"><a class="help-link" href="https://github.com/ivan-khvostishkov/clark-nova" target="_blank" rel="noopener">Source on GitHub</a> &mdash; issues, ideas and pull requests welcome.</div>
 </div>
 </div>
 </div>
@@ -475,33 +482,94 @@ function playClick(){playSound(SOUND_SHIFT);}
 function playShiftRelease(){playSound(SOUND_SHIFT_RELEASE);}
 function playMarRel(){playSound(SOUND_LEVER);}
 // === CHARACTER MAP ===
-const keyRows=[
-[{l:'1',u:'!',c:'Digit1'},{l:'2',u:'"',c:'Digit2'},{l:'3',u:'#',c:'Digit3'},
- {l:'4',u:'$',c:'Digit4'},{l:'5',u:'%',c:'Digit5'},{l:'6',u:'_',c:'Digit6'},
- {l:'7',u:'&',c:'Digit7'},{l:'8',u:"'",c:'Digit8'},{l:'9',u:'(',c:'Digit9'},
- {l:'0',u:')',c:'Digit0'},{l:'-',u:'*',c:'Minus'},{l:'=',u:'+',c:'Equal'}],
-[{l:'q',u:'Q',c:'KeyQ'},{l:'w',u:'W',c:'KeyW'},{l:'e',u:'E',c:'KeyE'},
- {l:'r',u:'R',c:'KeyR'},{l:'t',u:'T',c:'KeyT'},{l:'y',u:'Y',c:'KeyY'},
- {l:'u',u:'U',c:'KeyU'},{l:'i',u:'I',c:'KeyI'},{l:'o',u:'O',c:'KeyO'},
- {l:'p',u:'P',c:'KeyP'},{l:'\u00BD',u:'\u00BC',c:'BracketLeft'}],
-[{l:'a',u:'A',c:'KeyA'},{l:'s',u:'S',c:'KeyS'},{l:'d',u:'D',c:'KeyD'},
- {l:'f',u:'F',c:'KeyF'},{l:'g',u:'G',c:'KeyG'},{l:'h',u:'H',c:'KeyH'},
- {l:'j',u:'J',c:'KeyJ'},{l:'k',u:'K',c:'KeyK'},{l:'l',u:'L',c:'KeyL'},
- {l:';',u:':',c:'Semicolon'},{l:'\u00A2',u:'@',c:'Quote'}],
-[{l:'z',u:'Z',c:'KeyZ'},{l:'x',u:'X',c:'KeyX'},{l:'c',u:'C',c:'KeyC'},
- {l:'v',u:'V',c:'KeyV'},{l:'b',u:'B',c:'KeyB'},{l:'n',u:'N',c:'KeyN'},
- {l:'m',u:'M',c:'KeyM'},{l:',',u:',',c:'Comma'},{l:'.',u:'.',c:'Period'},
- {l:'/',u:'?',c:'Slash'}]
-];
-const codeToKey={};keyRows.forEach(r=>r.forEach(k=>{codeToKey[k.c]=k;}));
-// The same map read the other way: character -> which key carries it, and whether
-// it needs shift. The typist uses it to light up the key it is striking, so what
-// you see pressed is the key a hand would have pressed.
-const charToKey={};
-keyRows.forEach(r=>r.forEach(k=>{
-  if(!(k.l in charToKey))charToKey[k.l]={c:k.c,s:false};
-  if(!(k.u in charToKey))charToKey[k.u]={c:k.c,s:true};
-}));
+// The type slugs the machine carries. A layout is four rows of keys, each key
+// a physical position (the KeyboardEvent code, which names where a key sits on
+// the board and not what the OS prints for it) with a lower and an upper case.
+// Swapping the layout is swapping the type basket: the carriage, the stops and
+// the keys around the edge stay the machine's own, only what strikes changes.
+// So a German board pressed where Z is printed reads KeyY and strikes z, and a
+// Russian board strikes Cyrillic whatever the OS is set to.
+const KC_TOP=['Backquote','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6',
+  'Digit7','Digit8','Digit9','Digit0','Minus','Equal'];
+const KC_Q=['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP',
+  'BracketLeft','BracketRight','Backslash'];
+const KC_A=['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL',
+  'Semicolon','Quote','Backslash'];
+const KC_Z=['IntlBackslash','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM',
+  'Comma','Period','Slash'];
+// One row of keys from its codes and the two cases written out as strings, a
+// character per key — which keeps a layout readable as the keyboard it is.
+function kRow(codes,lower,upper){
+  const l=Array.from(lower),u=Array.from(upper);
+  if(l.length!==codes.length||u.length!==codes.length)throw new Error('layout row '+lower);
+  return codes.map((c,i)=>({l:l[i],u:u[i],c:c}));
+}
+// dead: accent keys that strike without moving the carriage, as on a German
+// machine, so the letter typed next lands under the accent. test: the test page
+// written for this basket of type.
+const LAYOUTS={
+  clarknova:{name:'Clark Nova (original)',short:'Clark Nova',test:'paper/test-page.txt',rows:[
+    kRow(KC_TOP.slice(1),'1234567890-=','!"#$%_&\'()*+'),
+    kRow(KC_Q.slice(0,11),'qwertyuiop½','QWERTYUIOP¼'),
+    kRow(KC_A.slice(0,11),'asdfghjkl;¢','ASDFGHJKL:@'),
+    kRow(KC_Z.slice(1),'zxcvbnm,./','ZXCVBNM,.?')]},
+  us:{name:'US English',short:'US',test:'paper/test-page-us.txt',rows:[
+    kRow(KC_TOP,'`1234567890-=','~!@#$%^&*()_+'),
+    kRow(KC_Q,'qwertyuiop[]\\','QWERTYUIOP{}|'),
+    kRow(KC_A.slice(0,11),'asdfghjkl;\'','ASDFGHJKL:"'),
+    kRow(KC_Z.slice(1),'zxcvbnm,./','ZXCVBNM<>?')]},
+  de:{name:'German',short:'Deutsch',test:'paper/test-page-de.txt',dead:'^´`',rows:[
+    kRow(KC_TOP,'^1234567890ß´','°!"§$%&/()=?`'),
+    kRow(KC_Q.slice(0,12),'qwertzuiopü+','QWERTZUIOPÜ*'),
+    kRow(KC_A,'asdfghjklöä#','ASDFGHJKLÖÄ\''),
+    kRow(KC_Z,'<yxcvbnm,.-','>YXCVBNM;:_')]},
+  ru:{name:'Russian',short:'ЙЦУКЕН',test:'paper/test-page-ru.txt',rows:[
+    kRow(KC_TOP,'ё1234567890-=','Ё!"№;%:?*()_+'),
+    kRow(KC_Q,'йцукенгшщзхъ\\','ЙЦУКЕНГШЩЗХЪ/'),
+    kRow(KC_A.slice(0,11),'фывапролджэ','ФЫВАПРОЛДЖЭ'),
+    kRow(KC_Z.slice(1),'ячсмитьбю.','ЯЧСМИТЬБЮ,')]},
+  // Dvorak, 1936: the vowels under the left hand's home row and the commonest
+  // consonants under the right, so the hands alternate.
+  dvorak:{name:'Dvorak',short:'Dvorak',test:'paper/test-page-dvorak.txt',rows:[
+    kRow(KC_TOP,'`1234567890[]','~!@#$%^&*(){}'),
+    kRow(KC_Q,'\',.pyfgcrl/=\\','"<>PYFGCRL?+|'),
+    kRow(KC_A.slice(0,11),'aoeuidhtns-','AOEUIDHTNS_'),
+    kRow(KC_Z.slice(1),';qjkxbmwvz',':QJKXBMWVZ')]},
+  // Dvorak's one-handed layouts, for typing with a single hand: every letter is
+  // pulled over to that hand's side of the board, the commonest ones onto its
+  // home row, and the digits pushed out to the far side. On a phone that is the
+  // whole alphabet within reach of the thumb of the hand holding it.
+  dvorak_l:{name:'Dvorak (left hand)',short:'Dvorak · left hand',test:'paper/test-page-dvorak-left.txt',rows:[
+    kRow(KC_TOP,'`[]/pfmlj4321','~{}?PFMLJ$#@!'),
+    kRow(KC_Q,';qbyurso.65=\\',':QBYURSO>^%+|'),
+    kRow(KC_A.slice(0,11),'-kcdtheaz87','_KCDTHEAZ*&'),
+    kRow(KC_Z.slice(1),'\'xgvwni,09','"XGVWNI<)(')]},
+  dvorak_r:{name:'Dvorak (right hand)',short:'Dvorak · right hand',test:'paper/test-page-dvorak-right.txt',rows:[
+    kRow(KC_TOP,'`1234jlmfp/[]','~!@#$JLMFP?{}'),
+    kRow(KC_Q,'56q.orsuyb;=\\','%^Q>ORSUYB:+|'),
+    kRow(KC_A.slice(0,11),'78zaehtdck-','&*ZAEHTDCK_'),
+    kRow(KC_Z.slice(1),'90x,inwvg\'','()X<INWVG"')]}
+};
+const LAYOUT_ORDER=['clarknova','us','dvorak','dvorak_l','dvorak_r','de','ru'];
+const LAYOUT_STORE='clarknova.layout';
+let layoutId='clarknova';
+try{const v=localStorage.getItem(LAYOUT_STORE);if(v&&LAYOUTS[v])layoutId=v;}catch(e){}
+let keyRows=[],codeToKey={},charToKey={},deadChars=new Set();
+// The same map read both ways: code -> key for the physical keyboard, and
+// character -> which key carries it and whether it needs shift, which the typist
+// uses to light up the key a hand would have pressed — and to know what it can
+// strike at all.
+function applyLayoutMaps(){
+  const L=LAYOUTS[layoutId];
+  keyRows=L.rows;codeToKey={};charToKey={};
+  deadChars=new Set(Array.from(L.dead||''));
+  keyRows.forEach(r=>r.forEach(k=>{codeToKey[k.c]=k;}));
+  keyRows.forEach(r=>r.forEach(k=>{
+    if(!(k.l in charToKey))charToKey[k.l]={c:k.c,s:false};
+    if(!(k.u in charToKey))charToKey[k.u]={c:k.c,s:true};
+  }));
+}
+applyLayoutMaps();
 
 // === CURSOR & VIEW ===
 function cursorPxX(){return GRID_LEFT+(cursorCol-1)*CELL_W;}
@@ -596,6 +664,43 @@ function addInkSpeck(cellX,cellY){
   ctx.fillRect(x0+(p%w),y0+Math.floor(p/w),1,1);
   ctx.restore();
 }
+// === TYPEFACES ===
+// Special Elite has no Cyrillic, so the Russian slugs are cut in PT Mono — a
+// Russian face, monospaced as a typewriter's is. Set at the same 56 px it would
+// stand on its own baseline and be a size apart from the Latin, so it is scaled
+// to Special Elite's cap height and struck on Special Elite's baseline, which
+// keeps a line mixing both scripts level. Both are measured once the fonts are
+// in (fitFaces, from init), because a measurement taken before that reads the
+// fallback face.
+const FACE_MAIN='"Special Elite","Courier Prime",monospace';
+const FACE_CYR='"PT Mono","Courier Prime",monospace';
+const TYPE_PX=56;
+const CYR_RE=/[Ѐ-ԯ№]/;
+let cyrPx=TYPE_PX,mainBaseline=0;
+function fitFaces(){
+  ctx.save();
+  ctx.textBaseline='top';ctx.font=TYPE_PX+'px '+FACE_MAIN;
+  const capMain=ctx.measureText('H');
+  // With a top baseline the bottom of an H is the alphabetic baseline.
+  mainBaseline=capMain.actualBoundingBoxDescent||0;
+  // Ascent is measured up from the top line, so it is negative for a glyph that
+  // hangs below it, and the cap height is the two added.
+  const capH=(capMain.actualBoundingBoxDescent||0)+(capMain.actualBoundingBoxAscent||0);
+  ctx.textBaseline='alphabetic';ctx.font=TYPE_PX+'px '+FACE_CYR;
+  const hCyr=ctx.measureText('Н').actualBoundingBoxAscent||0;
+  ctx.restore();
+  if(capH>0&&hCyr>0)cyrPx=Math.round(TYPE_PX*capH/hCyr*10)/10;
+  if(!(mainBaseline>0))mainBaseline=Math.round(TYPE_PX*0.7);
+}
+function strikeGlyph(ch,x,y){
+  if(CYR_RE.test(ch)){
+    ctx.font=cyrPx+'px '+FACE_CYR;ctx.textBaseline='alphabetic';
+    ctx.fillText(ch,x,y+mainBaseline);
+  }else{
+    ctx.font=TYPE_PX+'px '+FACE_MAIN;ctx.textBaseline='top';
+    ctx.fillText(ch,x,y);
+  }
+}
 function typeCharacter(ch){
   if(!machineReady||!canType())return;
   const x=cursorPxX();
@@ -612,16 +717,18 @@ function typeCharacter(ch){
   ctx.shadowColor=INK_BLEED;
   ctx.shadowBlur=1.2;
   ctx.shadowOffsetX=0.4;ctx.shadowOffsetY=0.4;
-  ctx.font='56px "Special Elite","Courier Prime",monospace';
-  ctx.fillStyle=INK;ctx.textAlign='center';ctx.textBaseline='top';
-  ctx.fillText(ch,x+xOff,y+yOff);
+  ctx.fillStyle=INK;ctx.textAlign='center';
+  strikeGlyph(ch,x+xOff,y+yOff);
   ctx.restore();
-  ctx.font='56px "Special Elite","Courier Prime",monospace';
-  ctx.fillStyle=INK;ctx.textAlign='center';ctx.textBaseline='top';
-  ctx.fillText(ch,x+xOff,y+yOff);
-  ctx.textAlign='start';
+  ctx.save();
+  ctx.fillStyle=INK;ctx.textAlign='center';
+  strikeGlyph(ch,x+xOff,y+yOff);
+  ctx.restore();
   addInkSpeck(x,y);
   playKeystroke();
+  // A dead key strikes and leaves the carriage where it was, so the next letter
+  // lands under the accent — the way a German machine puts é together.
+  if(deadChars.has(ch)){updateCursor();return;}
   if(cursorCol>=HARD_RIGHT){updateCursor();return;}
   const oc=cursorCol;cursorCol++;
   if(cursorCol>RIGHT_MARGIN&&!marginReleased)cursorCol=RIGHT_MARGIN+1;
@@ -860,7 +967,14 @@ function pressAllowed(el,e,p){
   if(typeof e._cnAllow==='boolean')return e._cnAllow;
   return hitOK(el,p.x,p.y)&&!inLock();
 }
+// Around the character keys, the machine's own block keys, row by row: what sits
+// left and right of each row and how wide (in 14ths of the row). kbMetrics reads
+// the same table, so a basket of type with more keys to a row shrinks every key
+// rather than pushing the row off the pad.
+const KB_SIDES=[[1.1,1.1],[0,1.0],[1.2,1.2],[1.2,1.2]];
 function buildKB(){
+  // Keys of the previous basket go with it; the roll knobs are not on the pad.
+  Object.keys(keyElements).forEach(k=>{if(k!=='ArrowUp'&&k!=='ArrowDown')delete keyElements[k];});
   const kb=document.createElement('div');kb.className='keyboard';
   const r1=mkR();r1.appendChild(mkS('BS','Backspace',1.1));
   keyRows[0].forEach(k=>r1.appendChild(mkC(k)));r1.appendChild(mkS('TAB','Tab',1.1));kb.appendChild(r1);
@@ -875,6 +989,8 @@ function buildKB(){
   const r5=mkR();r5.classList.add('space-row');spaceRow=r5;
   const spKey=mkS('','Space',8);spKey.dataset.wide='1';
   spKey.classList.add('spacebar');
+  // The space bar carries the name of the type basket, as a maker's label would.
+  spKey.querySelector('.label').textContent=LAYOUTS[layoutId].short;
   spKey.style.flex='0 0 38%';spKey.style.maxWidth='38%'; // overrides mkS width
   kb.appendChild(r5);r5.appendChild(spKey);
   keyboardArea.innerHTML='';keyboardArea.appendChild(kb);
@@ -884,7 +1000,8 @@ function mkC(kd){
   const el=document.createElement('div');el.className='key ck';
   el.setAttribute('data-u',kd.u);el.setAttribute('data-l',kd.l);
   // Letter keys (a-z): show only uppercase, bigger
-  const isLetter=(kd.l.length===1&&kd.l>='a'&&kd.l<='z');
+  // A letter is a key whose upper case is its own capital, in any script.
+  const isLetter=kd.l!==kd.u&&kd.l.toUpperCase()===kd.u;
   if(isLetter){
     el.innerHTML='<span class="kl kl-only">'+esc(kd.u)+'</span>';
   } else {
@@ -1109,8 +1226,7 @@ function clampView(){
 // height is then 4 key rows + the space bar with a single tight gap between
 // rows (a 1.0 "line interval", not the 1.5 the old stretch-to-fill produced).
 const KB_ROWS=4;         // rows of character keys
-const KB_SK_FRAC=0.157;  // the two 1.1u block keys, as a fraction of row width
-const KB_SK_MARGIN=12;   // .sk left+right margins on those two keys
+const KB_SK_MARGIN=12;   // .sk left+right margins on two block keys
 const KB_BORDER=3;       // #keyboard-area border-top
 function kbMetrics(){
   const appW=window.innerWidth;
@@ -1118,8 +1234,16 @@ function kbMetrics(){
   const padX=small?6:8;
   const gapX=small?1:2;
   const rowW=Math.min(appW-2*padX,700); // .keyboard max-width
-  // Longest row: 12 round keys + 2 block keys + 13 gaps must fit in rowW.
-  let keyW=(rowW*(1-KB_SK_FRAC)-13*gapX-KB_SK_MARGIN)/12;
+  // Every row must fit: its round keys, its block keys (a share of the row
+  // width plus their margins) and the gaps between them all. The tightest row
+  // sets the key size for the whole pad.
+  let keyW=Infinity;
+  keyRows.forEach((r,i)=>{
+    const sides=KB_SIDES[i].filter(w=>w>0);
+    const frac=sides.reduce((a,w)=>a+w,0)/14;
+    const n=r.length,k=sides.length;
+    keyW=Math.min(keyW,(rowW*(1-frac)-(n+k-1)*gapX-k*KB_SK_MARGIN/2)/n);
+  });
   keyW=Math.max(16,Math.min(42,keyW));
   keyW=Math.floor(keyW*10)/10;
   const rowGap=Math.max(2,Math.round(keyW*0.08));
@@ -1196,14 +1320,19 @@ function layout(){
   applyView();
 }
 
-function init(){buildKB();layout();updateCursor();loadSamples();
+function init(){fitFaces();buildKB();layout();updateCursor();loadSamples();updateLayoutUI();
   // The keyboard goes live when the sheet is in, whether that is the asset or
   // the drawn fallback.
   feedBlankSheet(()=>{machineReady=true;});
   window.addEventListener('resize',()=>{layout();updateCursor();});
 }
 // Wait for Special Elite font to fully load before enabling typing
-document.fonts.load('56px "Special Elite"').then(init).catch(init);
+// PT Mono comes in its Cyrillic cut only, by unicode-range, so it is asked for
+// with Cyrillic text: the Russian slugs then strike in it from the first key.
+Promise.all([
+  document.fonts.load('56px "Special Elite"').catch(()=>{}),
+  document.fonts.load('56px "PT Mono"','\u0416\u0436').catch(()=>{})
+]).then(init,init);
 
 // === PAPER FEED ===
 // The two levers on the left roll bar are the whole paper path: the top one
@@ -1486,10 +1615,19 @@ function autoLineW(){return autoMaxCol()-INITIAL_COL+1;}
 // the file then comes out as exactly one TAB press, rather than as a tab plus a
 // handful of spaces making up a difference nobody asked for.
 const AUTO_SRC_TAB=5;
-// Characters the machine has no type slug for, mapped onto the nearest thing it
-// can strike. An em dash becomes the two hyphens a typist would use; brackets
-// and braces become parentheses; smart quotes become the straight ones. Anything
-// still unmapped is skipped rather than silently replaced with a wrong glyph.
+// Matching the file to the type basket in the machine. Every character in the
+// file is looked up in the current layout, and only what that layout carries is
+// struck — a Russian basket has no Latin letters, an American one no umlauts —
+// in this order:
+//   1. the character itself, when a key carries it;
+//   2. the nearest thing the basket does carry (AUTO_SUBST): an em dash as the
+//      two hyphens a typist would use, brackets as parentheses, smart quotes as
+//      straight ones — each part of a stand-in checked against the basket too;
+//   3. an accented letter taken apart: on a basket with dead accent keys (the
+//      German one) the accent is struck first and the letter under it, so é
+//      comes out as ´ then e; elsewhere the bare letter is struck;
+//   4. nothing at all. A character with no sensible stand-in is skipped rather
+//      than silently replaced with a wrong glyph.
 const AUTO_SUBST={
   '\u2018':"'",'\u2019':"'",'\u201A':"'",'\u201B':"'",'`':"'",'\u00B4':"'",
   '\u201C':'"','\u201D':'"','\u201E':'"','\u00AB':'"','\u00BB':'"',
@@ -1497,17 +1635,43 @@ const AUTO_SUBST={
   '\u2026':'...','\u00A0':' ','\u2022':'*','\u00B7':'.','\u00D7':'x',
   '\u2032':"'",'\u2033':'"','\u00B0':'o','\u00A9':'(c)','\u00AE':'(r)',
   '[':'(',']':')','{':'(','}':')','<':'(','>':')',
-  '\\':'/','|':'/','^':'*'
+  '\\':'/','|':'/','^':'*',
+  // Letters a basket may lack, struck as the letter a typist would use.
+  '\u00DF':'ss','\u0451':'\u0435','\u0401':'\u0415','\u2116':'No'
 };
-// Only the characters this machine actually carries, in order, with anything
-// unprintable dropped.
+// Combining accents (from an NFD split) and the dead key that strikes each one.
+const AUTO_DEAD_OF={'\u0301':'\u00B4','\u0300':'`','\u0302':'^'};
+function autoMapChar(ch){
+  if(ch in charToKey){
+    // An accent standing on its own, as in a quoted ^, still takes a column:
+    // dead key and then the space bar, as a typist would set it.
+    return deadChars.has(ch)?ch+' ':ch;
+  }
+  if(ch in AUTO_SUBST){
+    let out='';
+    for(const c of AUTO_SUBST[ch])if(c===' '||c in charToKey)out+=deadChars.has(c)?c+' ':c;
+    return out;
+  }
+  const parts=Array.from(ch.normalize('NFD'));
+  if(parts.length>1&&parts[0] in charToKey&&!deadChars.has(parts[0])){
+    let acc='';
+    for(const m of parts.slice(1)){
+      const d=AUTO_DEAD_OF[m];
+      if(d&&deadChars.has(d)&&d in charToKey)acc+=d;
+    }
+    return acc+parts[0];
+  }
+  return '';
+}
 function autoMapText(s){
   let out='';
-  for(const ch of s){
-    const sub=(ch in AUTO_SUBST)?AUTO_SUBST[ch]:ch;
-    for(const c of sub)if(c in charToKey)out+=c;
-  }
+  for(const ch of s)out+=autoMapChar(ch);
   return out;
+}
+// Columns a mapped word takes on the line: a dead key strikes in the column of
+// the letter after it, so it takes none of its own.
+function autoCols(word){
+  let n=0;for(const c of word)if(!deadChars.has(c))n++;return n;
 }
 
 // Compiling. The whole run is worked out up front as a list of key presses,
@@ -1547,7 +1711,8 @@ function autoCompile(text,startRow,startCol){
     if(ch===' '){acts.push({t:'sp'});col++;return;}
     const k=charToKey[ch];
     if(!k)return;
-    acts.push({t:'ch',ch:ch,c:k.c,s:k.s});col++;
+    acts.push({t:'ch',ch:ch,c:k.c,s:k.s});
+    if(!deadChars.has(ch))col++;
   }
   // A run starts wherever the carriage stands. On a sheet already half typed the
   // typist carries straight on from the cursor instead of winding the carriage
@@ -1555,7 +1720,9 @@ function autoCompile(text,startRow,startCol){
   // source's own column alignment for that first line, because the carriage is
   // not where the file thinks it is.
   const resumed=col>INITIAL_COL;
-  const lines=String(text).replace(/\r\n?/g,'\n')
+  // Composed first, so an accented letter written as letter-plus-accent counts
+  // as the one column it will take, the same as a precomposed one.
+  const lines=String(text).normalize('NFC').replace(/\r\n?/g,'\n')
     // The exotic spaces become ordinary ones and the zero-width marks go, so
     // they are read as gaps (or as nothing) instead of as unprintable
     // characters wedged inside a word.
@@ -1583,10 +1750,11 @@ function autoCompile(text,startRow,startCol){
       let j=i;
       while(j<line.length&&line[j]!==' '&&line[j]!=='\t')j++;
       const word=autoMapText(line.slice(i,j));
+      const wcols=autoCols(word);
       const srcStart=srcCol;
-      srcCol+=j-i;
+      srcCol+=Array.from(line.slice(i,j)).length;
       i=j;
-      if(!word.length)continue;
+      if(!wcols)continue;
       // Placing the word. While the line is still aligned, the printed line is
       // the source line shifted right to the home column, so every gap in the
       // file is reproduced with TAB and spaces — which is what keeps a table or
@@ -1599,7 +1767,7 @@ function autoCompile(text,startRow,startCol){
         // struck on the spot, with the margin check below left to wrap it if it
         // does not fit in what is left of the line.
         let want=aligned?INITIAL_COL+srcStart:col;
-        const last=AUTO_MAX_COL-Math.min(word.length,AUTO_LINE_W)+1;
+        const last=AUTO_MAX_COL-Math.min(wcols,AUTO_LINE_W)+1;
         if(want>last)want=last;
         if(want<INITIAL_COL)want=INITIAL_COL;
         advanceTo(want);
@@ -1612,18 +1780,16 @@ function autoCompile(text,startRow,startCol){
       // Wrap a word that would run past the margin, as long as it fits a line of
       // its own; anything longer than the full line is broken where it lands,
       // which is the only thing the carriage leaves open.
-      if(col+word.length-1>AUTO_MAX_COL&&word.length<=AUTO_LINE_W){
+      if(col+wcols-1>AUTO_MAX_COL&&wcols<=AUTO_LINE_W){
         if(!cr())break;
         aligned=false;
       }
-      let k=0;
-      while(k<word.length){
-        const room=AUTO_MAX_COL-col+1;
-        if(room<=0){if(!cr())break;aligned=false;continue;}
-        const take=Math.min(room,word.length-k);
-        for(let q=0;q<take;q++)strike(word[k+q]);
-        k+=take;
-        if(k<word.length){if(!cr())break;aligned=false;}
+      // Struck a character at a time, returning the carriage whenever the line
+      // is used up. A dead key never ends a line: it takes no column, so the
+      // letter it belongs to is always struck in the same column after it.
+      for(const ch of word){
+        if(col>AUTO_MAX_COL){if(!cr())break;aligned=false;}
+        strike(ch);
       }
       if(full)break;
     }
@@ -1733,13 +1899,15 @@ bindLever('robot',robotPress);
 // that types it — and what the typist reads then really is a .txt off the disk,
 // the same path a file of the operator's own takes. Precached by the worker, so
 // it types offline too.
-const TEST_PAGE='paper/test-page.txt';
+// Each basket of type has its own test page, so what the typist is given is
+// always every key the machine carries at the moment.
+function testPagePath(){return LAYOUTS[layoutId].test;}
 function typeTestPage(){
   // The button is the stop button while it is typing, as the robot lever is.
   if(autoRunning){autoAbort();return;}
   playMarRel();
   document.getElementById('info-popup').style.display='none';
-  fetch(TEST_PAGE).then(function(r){
+  fetch(testPagePath()).then(function(r){
     if(!r.ok)throw new Error('http '+r.status);
     return r.text();
   }).then(function(t){
@@ -1749,6 +1917,49 @@ function typeTestPage(){
   });
 }
 document.getElementById('type-test').addEventListener('click',typeTestPage);
+
+// === KEYBOARD LAYOUT ===
+// Changing the type basket: the keys are rebuilt with the new slugs, the pad
+// resized for however many keys the new rows hold, and the choice remembered
+// for the next visit. The sheet and the carriage are left exactly as they are,
+// so a page can carry more than one script — swap the basket and type on.
+function setLayout(id){
+  if(!LAYOUTS[id]||id===layoutId)return;
+  if(autoRunning)autoAbort();
+  layoutId=id;
+  try{localStorage.setItem(LAYOUT_STORE,id);}catch(e){}
+  applyLayoutMaps();
+  buildKB();uSL();
+  const vx=viewX,vy=viewY,vs=viewScale;
+  layout();
+  // layout() places the view for a fresh sheet; the sheet is not fresh, so the
+  // view goes back where the operator had it.
+  viewX=vx;viewY=vy;viewScale=vs;clampView();applyView();
+  updateCursor();panToCursor();
+  playMarRel();
+  updateLayoutUI();
+  sheetMsg('Keyboard: '+LAYOUTS[id].name);
+}
+function updateLayoutUI(){
+  const pick=document.getElementById('layout-pick');
+  if(pick&&!pick.childElementCount){
+    LAYOUT_ORDER.forEach(id=>{
+      const b=document.createElement('button');
+      b.className='layout-opt';b.dataset.layout=id;b.textContent=LAYOUTS[id].name;
+      b.addEventListener('click',()=>setLayout(id));
+      pick.appendChild(b);
+    });
+  }
+  document.querySelectorAll('.layout-opt').forEach(b=>{
+    b.classList.toggle('on',b.dataset.layout===layoutId);
+  });
+  const dl=document.getElementById('test-dl');
+  if(dl){
+    const path=testPagePath();
+    dl.href=path;
+    dl.textContent='Download '+path.slice(path.lastIndexOf('/')+1);
+  }
+}
 
 // === ABOUT DIALOG TABS ===
 // One listener on the tab strip rather than a handler per tab, so the markup
@@ -1858,7 +2069,7 @@ flex:0 0 auto;height:var(--key-size,32px);align-items:center}
   border-radius:50% 50% 50% 50% / 55% 55% 45% 45%;background:#f5f0e8;
 border:2px solid #999;display:flex;flex-direction:column;align-items:center;
 justify-content:center;cursor:pointer;font-size:12px;
-font-family:'Courier Prime','Courier New',monospace;font-weight:bold;color:#222;
+font-family:'Courier Prime','PT Mono','Courier New',monospace;font-weight:bold;color:#222;
 box-shadow:1px 1px 2px rgba(0,0,0,0.3);transition:background .05s,transform .05s;
 -webkit-tap-highlight-color:transparent;overflow:hidden;padding-top:2px;padding-bottom:0}
 /* digit/symbol keys: no override needed now */
@@ -1881,6 +2092,9 @@ height:calc(var(--key-size,32px) * 0.8) !important;margin:0 3px;padding-top:4px;
 .kb-row.space-row{height:var(--space-h,22px);margin-top:var(--kb-space-gap,4px)}
 .key.spacebar{height:var(--space-h,22px) !important;border-radius:6px;aspect-ratio:auto;
 padding-top:0}
+/* The name of the type basket on the space bar, faint, like a maker's label. */
+.key.spacebar .label{font-size:8px;color:#9a958c;letter-spacing:1px;font-weight:normal}
+.key.spacebar.pressed .label{color:#ccc}
 /* Make keyboard bigger on small screens */
 @media(max-width:600px){
   .keyboard{max-width:100%}
