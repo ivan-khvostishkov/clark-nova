@@ -2097,31 +2097,58 @@ function crc32(u,from,to){
   for(let i=from;i<to;i++)c=crcTable[(c^u[i])&255]^(c>>>8);
   return(c^0xFFFFFFFF)>>>0;
 }
-// The PNG with the profile in it, or the PNG as it was if it is not one the
-// chunk can go into (no IHDR first, or already carrying colour information).
-function pngWithSRGB(u){
+// One PNG chunk: length, type, data, and the CRC over type and data.
+function pngChunk(type,data){
+  const c=new Uint8Array(12+data.length);
+  const put32=(at,v)=>{c[at]=v>>>24;c[at+1]=(v>>>16)&255;c[at+2]=(v>>>8)&255;c[at+3]=v&255;};
+  put32(0,data.length);
+  for(let k=0;k<4;k++)c[4+k]=type.charCodeAt(k);
+  c.set(data,8);
+  put32(8+data.length,crc32(c,4,8+data.length));
+  return c;
+}
+// The sheet is A4 at 300 dpi — 2480 x 3508 is exactly that — and a pHYs chunk
+// says so, so an editor or a print dialog opens it at 210 x 297 mm rather than
+// at the 72 or 96 dpi it assumes for an untagged image. PNG counts pixels per
+// metre: 300 / 0.0254 is 11811.
+const SHEET_PX_PER_M=11811;
+// The PNG with the sRGB profile and the resolution in it, just after IHDR. A
+// chunk the PNG already has is left as it is, and a PNG without IHDR first
+// comes back untouched.
+function pngTagged(u){
   const be=i=>((u[i]<<24)|(u[i+1]<<16)|(u[i+2]<<8)|u[i+3])>>>0;
   const type=i=>String.fromCharCode(u[i+4],u[i+5],u[i+6],u[i+7]);
   if(u.length<33||type(8)!=='IHDR')return u;
+  let colour=false,phys=false;
   for(let i=8;i+8<=u.length;i+=12+be(i)){
     const t=type(i);
-    if(t==='iCCP'||t==='sRGB')return u;
+    if(t==='iCCP'||t==='sRGB')colour=true;
+    if(t==='pHYs')phys=true;
     if(t==='IDAT')break;
   }
-  const z=Uint8Array.from(atob(SRGB_ICC_Z),ch=>ch.charCodeAt(0));
-  const name='sRGB IEC61966-2.1';
-  const len=name.length+2+z.length;
-  const chunk=new Uint8Array(12+len);
-  const put32=(at,v)=>{chunk[at]=v>>>24;chunk[at+1]=(v>>>16)&255;chunk[at+2]=(v>>>8)&255;chunk[at+3]=v&255;};
-  put32(0,len);
-  'iCCP'.split('').forEach((ch,k)=>{chunk[4+k]=ch.charCodeAt(0);});
-  for(let k=0;k<name.length;k++)chunk[8+k]=name.charCodeAt(k);
-  // A zero ends the name and a zero says deflate: both are already there.
-  chunk.set(z,8+name.length+2);
-  put32(8+len,crc32(chunk,4,8+len));
+  const add=[];
+  if(!colour){
+    const z=Uint8Array.from(atob(SRGB_ICC_Z),ch=>ch.charCodeAt(0));
+    const name='sRGB IEC61966-2.1';
+    // The name, a zero to end it and a zero for deflate, then the profile.
+    const d=new Uint8Array(name.length+2+z.length);
+    for(let k=0;k<name.length;k++)d[k]=name.charCodeAt(k);
+    d.set(z,name.length+2);
+    add.push(pngChunk('iCCP',d));
+  }
+  if(!phys){
+    const d=new Uint8Array(9),v=SHEET_PX_PER_M;
+    for(const at of[0,4]){d[at]=v>>>24;d[at+1]=(v>>>16)&255;d[at+2]=(v>>>8)&255;d[at+3]=v&255;}
+    d[8]=1;  // the unit is the metre
+    add.push(pngChunk('pHYs',d));
+  }
+  if(!add.length)return u;
+  const extra=add.reduce((n,c)=>n+c.length,0);
   const at=8+12+be(8);  // just past IHDR
-  const out=new Uint8Array(u.length+chunk.length);
-  out.set(u.subarray(0,at),0);out.set(chunk,at);out.set(u.subarray(at),at+chunk.length);
+  const out=new Uint8Array(u.length+extra);
+  out.set(u.subarray(0,at),0);
+  let o=at;for(const c of add){out.set(c,o);o+=c.length;}
+  out.set(u.subarray(at),o);
   return out;
 }
 function pullPageOut(){
@@ -2151,7 +2178,7 @@ function pullPageOut(){
     let url=canvas.toDataURL('image/png');
     try{
       const raw=atob(url.slice(url.indexOf(',')+1));
-      const u=pngWithSRGB(Uint8Array.from(raw,ch=>ch.charCodeAt(0)));
+      const u=pngTagged(Uint8Array.from(raw,ch=>ch.charCodeAt(0)));
       let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
       url='data:image/png;base64,'+btoa(s);
     }catch(err){/* untagged is still the sheet */}
@@ -2162,7 +2189,7 @@ function pullPageOut(){
       if(!b){viaDataURL();return;}
       const plain=()=>deliver(URL.createObjectURL(b),true);
       if(!b.arrayBuffer){plain();return;}
-      b.arrayBuffer().then(buf=>pngWithSRGB(new Uint8Array(buf))).then(
+      b.arrayBuffer().then(buf=>pngTagged(new Uint8Array(buf))).then(
         u=>deliver(URL.createObjectURL(new Blob([u],{type:'image/png'})),true),plain);
     },'image/png');
   }else{

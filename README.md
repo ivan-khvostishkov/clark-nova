@@ -141,7 +141,8 @@ knobs still sit between them.
   page that was fed in is offered back under the name it came in under, so a form
   goes back where it came from. The PNG is tagged with an sRGB colour profile
   (`tools/make-srgb-icc.py` builds it), so viewers, editors and print drivers
-  show the ink and paper as they look on screen instead of guessing.
+  show the ink and paper as they look on screen instead of guessing, and with its
+  resolution, 300 dpi, so it opens and prints at A4 size.
 - Paper goes in and out as an image. To turn a PDF into one, or a typed sheet back
   into a PDF, use **[PDFhero](https://pdfhero.nosocial.net/)**.
 - **Reload** for a fresh sheet.
