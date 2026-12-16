@@ -42,12 +42,13 @@ const SHEET_SHORT=2480,SHEET_LONG=3508;
 const MARGIN_CELLS=10;
 // How much paper is left under the imprint, in millimetres of real sheet: the
 // one measurement here that is given in paper and not in cells, because what it
-// has to look like is a bottom margin. 25 mm at 300 dpi is 295 px, which lands
-// the line of type just inside the fourth row from the foot of the sheet — so
-// the four rows above the first line of type and the four below the last are
-// what the margins come to, top and bottom.
+// has to look like is a bottom margin. 18 mm at 300 dpi is 213 px, inside the
+// band of four rows below the last line of type. It sits that low for the
+// sheet turned sideways: the foot of the page becomes its left edge, and the
+// credit then runs up the paper some three cell widths clear of the left
+// margin stop, where the type starts (at 25 mm it all but touched it).
 const SHEET_DPI=300;
-const FOOT_MM_BELOW=25;
+const FOOT_MM_BELOW=18;
 const FOOT_L='Clark Nova Typewriter by NoSocial.Net';
 const FOOT_R='clarknova.nosocial.net';
 // Small, and in none of the machine's faces: about a third the height of the
@@ -73,7 +74,7 @@ canvas.width=CANVAS_W;canvas.height=CANVAS_H;
 canvas.style.width=CANVAS_W+'px';canvas.style.height=CANVAS_H+'px';
 const ctx=canvas.getContext('2d');
 
-// The imprint sits on its own baseline 25 mm up from the foot of the sheet, and
+// The imprint sits on its own baseline 18 mm up from the foot of the sheet, and
 // runs from one margin stop to the other — the two red notches on the rulers,
 // which is where the type starts and where the carriage stops — so the credit
 // measures out the same block of paper the typing does: x=310 to x=2170 on an
