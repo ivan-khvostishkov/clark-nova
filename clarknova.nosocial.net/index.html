@@ -2081,6 +2081,49 @@ function pullPageIn(){
   playMarRel();
   document.getElementById('load-bg-input').click();
 }
+// The sheet leaves tagged as sRGB. A canvas draws in sRGB, but the PNG the
+// browser writes says nothing about colour, so a viewer, an editor or a print
+// driver is left to guess. An iCCP chunk with an sRGB profile, put in right
+// after the header, ends the guessing. The profile is a compact ICC v2 one,
+// the version older viewers and drivers still read, built and checked against
+// LittleCMS's own sRGB by tools/make-srgb-icc.py; it is kept here zlib-packed,
+// as the chunk wants it.
+const SRGB_ICC_Z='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';
+let crcTable=null;
+function crc32(u,from,to){
+  if(!crcTable){crcTable=new Uint32Array(256);
+    for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcTable[n]=c>>>0;}}
+  let c=0xFFFFFFFF;
+  for(let i=from;i<to;i++)c=crcTable[(c^u[i])&255]^(c>>>8);
+  return(c^0xFFFFFFFF)>>>0;
+}
+// The PNG with the profile in it, or the PNG as it was if it is not one the
+// chunk can go into (no IHDR first, or already carrying colour information).
+function pngWithSRGB(u){
+  const be=i=>((u[i]<<24)|(u[i+1]<<16)|(u[i+2]<<8)|u[i+3])>>>0;
+  const type=i=>String.fromCharCode(u[i+4],u[i+5],u[i+6],u[i+7]);
+  if(u.length<33||type(8)!=='IHDR')return u;
+  for(let i=8;i+8<=u.length;i+=12+be(i)){
+    const t=type(i);
+    if(t==='iCCP'||t==='sRGB')return u;
+    if(t==='IDAT')break;
+  }
+  const z=Uint8Array.from(atob(SRGB_ICC_Z),ch=>ch.charCodeAt(0));
+  const name='sRGB IEC61966-2.1';
+  const len=name.length+2+z.length;
+  const chunk=new Uint8Array(12+len);
+  const put32=(at,v)=>{chunk[at]=v>>>24;chunk[at+1]=(v>>>16)&255;chunk[at+2]=(v>>>8)&255;chunk[at+3]=v&255;};
+  put32(0,len);
+  'iCCP'.split('').forEach((ch,k)=>{chunk[4+k]=ch.charCodeAt(0);});
+  for(let k=0;k<name.length;k++)chunk[8+k]=name.charCodeAt(k);
+  // A zero ends the name and a zero says deflate: both are already there.
+  chunk.set(z,8+name.length+2);
+  put32(8+len,crc32(chunk,4,8+len));
+  const at=8+12+be(8);  // just past IHDR
+  const out=new Uint8Array(u.length+chunk.length);
+  out.set(u.subarray(0,at),0);out.set(chunk,at);out.set(u.subarray(at),at+chunk.length);
+  return out;
+}
 function pullPageOut(){
   if(autoRunning)autoAbort();
   playMarRel();
@@ -2104,13 +2147,26 @@ function pullPageOut(){
   // A blob, not a data: URL — a 2480x3508 PNG is megabytes, and browsers cap how
   // long a URL they will follow. toBlob can still hand back null, hence the
   // fallback, and it is async, hence the callback.
+  const viaDataURL=function(){
+    let url=canvas.toDataURL('image/png');
+    try{
+      const raw=atob(url.slice(url.indexOf(',')+1));
+      const u=pngWithSRGB(Uint8Array.from(raw,ch=>ch.charCodeAt(0)));
+      let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
+      url='data:image/png;base64,'+btoa(s);
+    }catch(err){/* untagged is still the sheet */}
+    deliver(url,false);
+  };
   if(canvas.toBlob){
     canvas.toBlob(function(b){
-      if(b)deliver(URL.createObjectURL(b),true);
-      else deliver(canvas.toDataURL('image/png'),false);
+      if(!b){viaDataURL();return;}
+      const plain=()=>deliver(URL.createObjectURL(b),true);
+      if(!b.arrayBuffer){plain();return;}
+      b.arrayBuffer().then(buf=>pngWithSRGB(new Uint8Array(buf))).then(
+        u=>deliver(URL.createObjectURL(new Blob([u],{type:'image/png'})),true),plain);
     },'image/png');
   }else{
-    deliver(canvas.toDataURL('image/png'),false);
+    viaDataURL();
   }
 }
 document.addEventListener('change',function(e){

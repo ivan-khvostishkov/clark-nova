@@ -139,7 +139,9 @@ knobs still sit between them.
   or a card back in and type on top of it. The image must be 2480 × 3508 px, ±1 px.
 - **Pull the page out** (bottom lever) — save the sheet as a 2480 × 3508 PNG. A
   page that was fed in is offered back under the name it came in under, so a form
-  goes back where it came from.
+  goes back where it came from. The PNG is tagged with an sRGB colour profile
+  (`tools/make-srgb-icc.py` builds it), so viewers, editors and print drivers
+  show the ink and paper as they look on screen instead of guessing.
 - Paper goes in and out as an image. To turn a PDF into one, or a typed sheet back
   into a PDF, use **[PDFhero](https://pdfhero.nosocial.net/)**.
 - **Reload** for a fresh sheet.
