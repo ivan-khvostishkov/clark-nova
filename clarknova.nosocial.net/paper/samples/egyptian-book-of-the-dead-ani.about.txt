@@ -10,7 +10,7 @@ Khepri, Khepri, creator of the gods."
 
 How it is written: the signs run on with no spaces or
 punctuation. On the papyrus they stand in columns read from
-right to left; here they are struck in a line from left to
-right, and the typist breaks it where the paper ends.
+right to left; here they are struck from left to right, in
+three lines, broken where the edition breaks them.
 
 The file egyptian-book-of-the-dead-ani.txt holds only the script: give it to the typist.

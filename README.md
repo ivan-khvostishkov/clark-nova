@@ -160,8 +160,10 @@ typescript, ready to print.
   a key press, so it is bound by the same carriage — ink build-up, the bell at
   column 63, the margin stop at 71, 48 rows and no more — and you watch the keys
   light up and hear every blow.
-- **Lines wrap at the right margin**, on word boundaries. A word longer than the
-  line is broken where it lands.
+- **Lines are never wrapped.** A line too long for the sheet runs into the right
+  margin stop, and the rest of it piles up in the last column, each letter struck
+  over the one before, as when a typist keeps going without the return. Break
+  the lines in the file where you want them broken.
 - **Indents are typed, not drawn.** Leading blanks are reproduced with TAB
   presses and then spaces — a line of `      HEADER` comes out as one tab and a
   space — and a tab in the file is one TAB press, because the machine's stops are

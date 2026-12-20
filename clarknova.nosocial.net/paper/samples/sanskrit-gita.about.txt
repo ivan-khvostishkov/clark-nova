@@ -7,7 +7,7 @@ the Kurus, gathered together and eager to fight, what did
 my sons and the sons of Pandu do, Sanjaya?"
 
 How it is written: as in the manuscripts -- no spaces, single
-and double dandas and the verse number. It is one line: the
-typist breaks it where the paper ends.
+and double dandas and the verse number. The lines are broken
+at the dandas, so each fits the sheet.
 
 The file sanskrit-gita.txt holds only the script: give it to the typist.

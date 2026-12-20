@@ -5,4 +5,5 @@ qwertzuiopü+            QWERTZUIOPÜ*
 asdfghjklöä#            ASDFGHJKLÖÄ'
 <yxcvbnm,.-             >YXCVBNM;:_
 
-Victor jagt zwölf Boxkämpfer quer über den großen Sylter Deich.
+Victor jagt zwölf Boxkämpfer quer über
+den großen Sylter Deich.

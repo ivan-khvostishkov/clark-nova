@@ -10,7 +10,7 @@ shall bring the gods here."
 
 How it is written: as in the manuscripts -- the syllables run
 together without spaces, the half-verse closed by a single
-danda and the verse by a double danda with its number. It is
-one line: the typist breaks it where the paper ends.
+danda and the verse by a double danda with its number. Each
+verse is a line of its own.
 
 The file sanskrit-rigveda.txt holds only the script: give it to the typist.
