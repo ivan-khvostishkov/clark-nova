@@ -274,7 +274,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-sec"><b>Margins:</b> The top one shows in where the carriage starts. The bottom one is the faint credit at the foot of the sheet &mdash; printed on the paper, not typed, and marking about where the type should stop. The machine itself prints nothing on a page but the type and its own watermark, which is a shade off white and meant not to be seen.</div>
 </div>
 <div class="help-pane" data-pane="typist">
-<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a <i>.txt</i> file out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so the file comes off the platen as real typescript.<br>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop and its last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom of the page it stops on its own.</div>
+<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a <i>.txt</i> file out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so the file comes off the platen as real typescript.<br>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop, the typist presses margin release and types on to the end of the carriage, and the last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom of the page it stops on its own.</div>
 <div class="help-sec"><b>Test page:</b> What a typewriter is given when somebody wants to see whether it works &mdash; the machine's name, every key it carries in both cases, and a pangram to read the type off.<span class="help-blk"><button class="help-act" id="type-test">&#9654; Type the test page</button> &mdash; the typist takes the keyboard and types it out from where the carriage stands.</span><span class="help-blk"><a class="help-link" id="test-dl" href="paper/test-page.txt" download>Download test-page.txt</a> &mdash; the plain text file it is typing, to keep as an example of what the typist feeds on.</span></div>
 <div class="help-sec"><b>From the archive:</b> Real writing in the old scripts, as plain text files &mdash; give one to the typist on any layout. Each file holds the script alone, written the way the manuscripts write it; what it says, in English, is in the <i>about</i> note beside it.<span class="help-blk" id="sample-list"></span></div>
 </div>
@@ -2397,10 +2397,10 @@ const AUTO_JITTER_MS=12;
 const AUTO_SPACE_MS=52;
 const AUTO_TAB_MS=120;
 const AUTO_CR_MS=240;
-// Last column the carriage will print in: the right margin stop. The typist
-// does not wrap. Like a typist who keeps going without reaching for the return
-// lever, it runs into the stop and the rest of the line piles up there, each
-// letter struck over the last. Read off
+// The right margin stop. The typist does not wrap: like a typist who keeps
+// going without reaching for the return lever, it presses margin release at
+// the stop, types on to the end of the carriage, and the rest of the line
+// piles up there, each letter struck over the last. Read off
 // the geometry when a run is compiled, not once at load, so a sheet turned
 // sideways is typed to its own margins.
 function autoMaxCol(){return RIGHT_MARGIN;}
@@ -2539,11 +2539,19 @@ function strikeOrder(line,rtl){
 function autoCompile(text,startRow,startCol){
   const acts=[];
   const AUTO_MAX_COL=autoMaxCol(),AUTO_LINE_W=autoLineW();
-  let row=startRow,col=startCol,full=false;
+  let row=startRow,col=startCol,full=false,released=marginReleased;
   function cr(){
     const n=Math.floor(row)+1;
     if(n>ROWS){full=true;return false;}
-    acts.push({t:'cr'});row=n;col=INITIAL_COL;return true;
+    acts.push({t:'cr'});row=n;col=INITIAL_COL;released=false;return true;
+  }
+  // The carriage stops at the right margin. A line that is not done there is
+  // carried on as a typist carries it on: margin release, and on to the end of
+  // the carriage, where it stops for good and every further letter lands on
+  // the last column.
+  function lineEnd(){return released?HARD_RIGHT:AUTO_MAX_COL;}
+  function pastStop(){
+    if(!released&&col>AUTO_MAX_COL){acts.push({t:'mr'});released=true;}
   }
   // Reach a column the way a typist does: tab as far as the tab stops go, then
   // space out the remainder. This is what turns the leading blanks of a source
@@ -2553,28 +2561,27 @@ function autoCompile(text,startRow,startCol){
   // reaches for the tab bar to move the carriage a single space.
   const AUTO_TAB_MIN=2;
   function advanceTo(target){
-    if(target>AUTO_MAX_COL)target=AUTO_MAX_COL;
+    if(target>HARD_RIGHT)target=HARD_RIGHT;
     while(col<target){
+      pastStop();
+      if(col>=HARD_RIGHT)break;
       let stop=Math.floor((col-1)/5)*5+6;
       if(stop<=col)stop+=5;
-      if(stop<=target&&stop<=AUTO_MAX_COL&&stop-col>=AUTO_TAB_MIN){acts.push({t:'tab'});col=stop;}
+      if(stop<=target&&stop<=lineEnd()+1&&stop-col>=AUTO_TAB_MIN){acts.push({t:'tab'});col=stop;}
       else{acts.push({t:'sp'});col++;}
     }
   }
   function strike(t){
-    // Against the margin stop the carriage no longer moves: what is left of
-    // the line is struck into the last column, one letter over another. A space
-    // there moves nothing and strikes nothing.
-    if(col>AUTO_MAX_COL&&!t.over){
-      if(t.ch!==' ')acts.push({t:'ch',ch:t.ch,c:t.c,s:t.s,stay:true});
-      return;
-    }
+    if(!t.over)pastStop();
     // A substitution can land on a space (a no-break space inside a word, say),
-    // and the space bar is not one of the character keys.
-    if(t.ch===' '){acts.push({t:'sp'});col++;return;}
+    // and the space bar is not one of the character keys. At the end of the
+    // carriage a space moves nothing, so it is not pressed.
+    if(t.ch===' '){if(col<HARD_RIGHT){acts.push({t:'sp'});col++;}return;}
     // A mark goes over the letter before it: back a space, then strike.
     if(t.over&&col>INITIAL_COL){acts.push({t:'bs'});col--;}
-    acts.push({t:'ch',ch:t.ch,c:t.c,s:t.s});col++;
+    // At the end of the carriage the type still strikes, but the carriage does
+    // not move: the rest of the line piles up in the last column.
+    acts.push({t:'ch',ch:t.ch,c:t.c,s:t.s});if(col<HARD_RIGHT)col++;
   }
   // A run starts wherever the carriage stands. On a sheet already half typed the
   // typist carries straight on from the cursor instead of winding the carriage
@@ -2647,11 +2654,11 @@ function autoCompile(text,startRow,startCol){
       }else{
         const want=aligned?INITIAL_COL+srcStart:0;
         if(want>col)advanceTo(want);
-        else if(col<=AUTO_MAX_COL){acts.push({t:'sp'});col++;}
+        else if(col<HARD_RIGHT){pastStop();acts.push({t:'sp'});col++;}
       }
       atLineStart=false;
-      // Struck a character at a time; past the margin stop they pile up in the
-      // last column (see strike).
+      // Struck a character at a time; past the margin stop the typist releases
+      // the margin, and past the end of the carriage they pile up (see strike).
       for(const t of word)strike(t);
       if(full)break;
     }
@@ -2705,12 +2712,8 @@ function autoStep(){
   if(!autoActs||autoIdx>=autoActs.length){autoDone();return;}
   const a=autoActs[autoIdx++];
   let d=AUTO_CHAR_MS;
-  if(a.t==='ch'){
-    // Struck against the margin stop: the type lands in the last column again,
-    // and the carriage, which cannot go further, stays where it is.
-    if(a.stay)cursorCol=autoMaxCol();
-    typeCharacter(a.ch);if(a.c)autoFlash(a.c,a.s);
-  }
+  if(a.t==='ch'){typeCharacter(a.ch);if(a.c)autoFlash(a.c,a.s);}
+  else if(a.t==='mr'){doMarRel();autoFlash('MarRel',false);d=AUTO_SPACE_MS;}
   else if(a.t==='bs'){doBackspace();autoFlash('Backspace',false);}
   else if(a.t==='sp'){doSpace();autoFlash('Space',false);d=AUTO_SPACE_MS;}
   else if(a.t==='tab'){doTab();autoFlash('Tab',false);d=AUTO_TAB_MS;}

@@ -161,8 +161,9 @@ typescript, ready to print.
   column 63, the margin stop at 71, 48 rows and no more — and you watch the keys
   light up and hear every blow.
 - **Lines are never wrapped.** A line too long for the sheet runs into the right
-  margin stop, and the rest of it piles up in the last column, each letter struck
-  over the one before, as when a typist keeps going without the return. Break
+  margin stop; the typist presses margin release, types on to the end of the
+  carriage, and the rest of the line piles up in the last column, each letter
+  struck over the one before, as when a typist keeps going without the return. Break
   the lines in the file where you want them broken.
 - **Indents are typed, not drawn.** Leading blanks are reproduced with TAB
   presses and then spaces — a line of `      HEADER` comes out as one tab and a
