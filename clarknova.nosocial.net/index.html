@@ -1954,7 +1954,10 @@ function kbMetrics(){
   // left the pad looking cropped against its border and the dead zone, so both
   // now scale with the key size, the way the row gap does.
   const padTop=Math.max(9,Math.round(keyW*0.3));
-  const padBottom=Math.max(10,Math.round(keyW*0.34));
+  // Below the space bar it is more: three quarters of a key, so the bar does
+  // not sit hard on the bottom edge of the screen and a thumb reaching for it
+  // has the edge of the pad to rest on.
+  const padBottom=Math.max(26,Math.round(keyW*0.75));
   // The space bar is its own control rather than part of the last key row, so it
   // sits a little further off than the uniform row gap would put it.
   const spaceGap=Math.max(3,Math.round(keyW*0.15));
