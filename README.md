@@ -135,8 +135,17 @@ print, post.
 The paper path is on the left roll bar, as two levers at its ends — the platen
 knobs still sit between them.
 
-- **Pull a page in** (top lever) — feed a previously pulled sheet, a scanned form
-  or a card back in and type on top of it. The image must be 2480 × 3508 px, ±1 px.
+- **Pull a page in** (top lever) — asks what goes in: an **empty sheet**, or an
+  image — a previously pulled sheet, a scanned form or a card — to type on top
+  of. The image must be 2480 × 3508 px upright or 3508 × 2480 sideways, ±1 px.
+- **The pile.** Tick *Put the sheet in the machine on the pile first* in that
+  dialog and the sheet you are on is laid aside before the new one goes in. A
+  badge on the bottom lever counts the sheets that will come out, and the next
+  pull-out saves them all at once, each its own PNG: the pile in the order it was
+  laid, then the sheet in the machine. The typist piles sheets the same way when
+  a run reaches the bottom margin. The pile is only in memory: reload the page
+  and it is gone, like a page with coffee spilt on it — paper has no backup
+  unless you make copies yourself.
 - **Pull the page out** (bottom lever) — save the sheet as a 2480 × 3508 PNG. A
   page that was fed in is offered back under the name it came in under, so a form
   goes back where it came from. The PNG is tagged with an sRGB colour profile
@@ -238,7 +247,12 @@ Esc closes the dialog; Enter types now (Ctrl+Enter from inside the text).
   repository.
 - The **keyboard is locked** while it works and the pad drains from teal to grey.
   Pressing any key takes the machine back — that key stops the typist and types
-  nothing. At the bottom of the page it stops on its own.
+  nothing.
+- **Long texts run onto more sheets.** When a run reaches the last line above
+  the bottom margin (four rows, as deep as the top one, clear of the credit), the
+  typist puts the sheet on the pile, feeds an empty one and types on from its top
+  line. The next pull-out saves the whole pile, then the sheet in the machine.
+  One run takes at most 24 fresh sheets.
 
 ### Typing on a phone
 

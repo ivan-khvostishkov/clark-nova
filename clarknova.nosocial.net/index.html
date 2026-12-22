@@ -21,7 +21,7 @@ font-family:'Courier Prime','Courier New',monospace;touch-action:none;user-selec
 /* About dialog: this is UI prose, not typewriter output, so it drops the
    monospace body font. Sans-serif is narrower at the same size, which wraps
    fewer lines and is most of what keeps the dialog short enough for a phone. */
-#info-popup,#typist-popup{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+#info-popup,#typist-popup,#feed-popup{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
 .help-box{background:#2a2a2a;border:1px solid #555;border-radius:12px;padding:14px 16px;
 text-align:left;max-width:480px;width:90%;margin:auto;color:#ccc;font-size:10px;
 line-height:1.45;position:relative;user-select:text;-webkit-user-select:text}
@@ -90,6 +90,20 @@ padding:7px 22px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
 /* A phone zooms the page onto any field set smaller than 16px when it takes the
    focus; at 16px it leaves the page as it is. */
 @media (max-width:600px){.ts-in{font-size:16px}}
+/* The pull-in dialog: two ways in, side by side, and the pile above them. */
+.fd-pile{display:flex;align-items:flex-start;gap:8px;border-top:1px solid #444;
+padding:8px 0;color:#eee;cursor:pointer}
+.fd-pile input{margin:2px 0 0;accent-color:#5ab4ac}
+.fd-pile small{display:block;color:#888;font-size:9px;font-weight:400;margin-top:2px}
+.fd-ways{display:flex;gap:8px;border-top:1px solid #444;padding-top:10px}
+.fd-ways .ts-go{flex:1;padding:9px 8px}
+/* How many sheets the pull-out lever will deliver: the pile and the sheet in
+   the machine. Shown only while there is a pile. */
+#pile-badge{position:absolute;top:-7px;right:calc(50% - 19px);min-width:16px;height:16px;
+padding:0 4px;box-sizing:border-box;border-radius:8px;background:#5ab4ac;color:#11302d;
+font:700 10px/16px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;
+pointer-events:none;display:none}
+#pile-badge.on{display:block}
 #canvas-area{flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;background:#2a2a2a;position:relative}
 #vp-row{flex:1;display:flex;align-items:stretch;overflow:hidden;position:relative}
 #paper-viewport{flex:1;overflow:hidden;position:relative;cursor:grab}
@@ -228,7 +242,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <svg viewBox="0 0 20 24" aria-hidden="true"><rect x="4" y="0.8" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><path d="M10 10.4V16M6.4 13 10 17.2 13.6 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="0.5" y="19.8" width="19" height="3.2" rx="1.6" fill="currentColor" opacity="0.72"/></svg>
 </div>
 <div class="roll-btn roll-up" data-dir="up"></div><div class="roll-btn roll-down" data-dir="down"></div>
-<div class="roll-tool tool-bottom" id="paper-out" role="button" tabindex="-1" aria-label="Pull the page out" title="Pull the page out — save the sheet as a PNG">
+<div class="roll-tool tool-bottom" id="paper-out" role="button" tabindex="-1" aria-label="Pull the page out" title="Pull the page out — save the sheet as a PNG"><span id="pile-badge" aria-hidden="true"></span>
 <svg viewBox="0 0 20 24" aria-hidden="true"><rect x="4" y="0.8" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1"/><path d="M10 17.2V11.6M6.4 14.6 10 10.4 13.6 14.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="0.5" y="19.8" width="19" height="3.2" rx="1.6" fill="currentColor" opacity="0.72"/></svg>
 </div>
 </div>
@@ -294,12 +308,12 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-sec"><b>Touch guides:</b> A small crosshair marks the exact spot you touched, so you can calibrate your aim: teal on a hit, pink on a miss. On a miss the pad turns pink and fades back to teal; taps during the pause only restart that fade.</div>
 </div>
 <div class="help-pane" data-pane="paper">
-<div class="help-sec"><b>Paper feed:</b> The two levers at the ends of the left roll bar are the paper path &mdash; the knobs between them still roll the platen.<span class="help-blk"><b>Top lever &mdash; pull a page in.</b> Feed a previously pulled sheet, a form, or a card to type on top of it. The page must be 2480 &times; 3508 px upright or 3508 &times; 2480 sideways (a sheet pulled from Clark Nova) &mdash; &plusmn;1 px tolerance for rounding. A sideways page turns the machine with it.</span><span class="help-blk"><b>Bottom lever &mdash; pull the page out.</b> Saves the sheet as a PNG the size of the sheet in the machine. If you pulled a page in, the name it came in under is offered again, so the sheet goes back where it came from.</span><span class="help-blk">Paper goes in and out as an image. To turn a PDF into one, or a typed sheet back into a PDF, use <a class="help-link" href="https://pdfhero.nosocial.net/" target="_blank" rel="noopener">PDFhero</a> &mdash; pdfhero.nosocial.net</span><span class="help-blk">Reload for a fresh sheet.</span></div>
+<div class="help-sec"><b>Paper feed:</b> The two levers at the ends of the left roll bar are the paper path &mdash; the knobs between them still roll the platen.<span class="help-blk"><b>Top lever &mdash; pull a page in.</b> Asks what goes in: an <b>empty sheet</b>, or an image &mdash; a previously pulled sheet, a form, or a card to type on top of it. Tick <b>Put the sheet in the machine on the pile first</b> to keep the sheet you are on: the badge on the bottom lever counts the sheets that will come out, and the next pull-out saves them all at once, the pile first and the sheet in the machine last. The typist uses the pile too: when a run reaches the bottom margin, it puts the sheet on the pile, feeds an empty one and types on from the top, so a long text comes out as a pile of sheets. The pile lasts until it is pulled out. Reload the page and it is gone, like a page with coffee spilt on it: paper has no backup unless you make copies yourself. The page must be 2480 &times; 3508 px upright or 3508 &times; 2480 sideways (a sheet pulled from Clark Nova) &mdash; &plusmn;1 px tolerance for rounding. A sideways page turns the machine with it.</span><span class="help-blk"><b>Bottom lever &mdash; pull the page out.</b> Saves the sheet as a PNG the size of the sheet in the machine. If you pulled a page in, the name it came in under is offered again, so the sheet goes back where it came from.</span><span class="help-blk">Paper goes in and out as an image. To turn a PDF into one, or a typed sheet back into a PDF, use <a class="help-link" href="https://pdfhero.nosocial.net/" target="_blank" rel="noopener">PDFhero</a> &mdash; pdfhero.nosocial.net</span><span class="help-blk">Reload for a fresh sheet.</span></div>
 <div class="help-sec"><b>Turning the sheet:</b> The lever at the foot of the right roll bar turns the paper a quarter-turn &mdash; the same A4 sheet fed in sideways. The type stays the same size, so an upright sheet holds 80 columns of 48 rows and a sideways one 113 of 34, with the same margins of paper all round and the rulers grown to match.<br>Everything on the sheet turns with it &mdash; type, pre-printed credit and all &mdash; as it would if you took the paper out and put it back in sideways. Every press turns it the same way round, so it takes <b>four</b> to bring the sheet back as it was: upright but upside down after two, sideways the other way round after three. The carriage returns to the top of the page.</div>
 <div class="help-sec"><b>Margins:</b> The top one shows in where the carriage starts. The bottom one is the faint credit at the foot of the sheet &mdash; printed on the paper, not typed, and marking about where the type should stop. The machine itself prints nothing on a page but the type and its own watermark, which is a shade off white and meant not to be seen.</div>
 </div>
 <div class="help-pane" data-pane="typist">
-<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a text out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so it comes off the platen as real typescript. Press it and say what to type: a test page or a piece of old writing from the shelf (a test page for every layout, the one in the machine first), a <i>.txt</i> file and which of its lines, your own words as the operator (typed under <i>[HUMAN OPERATOR]</i> and the time), or A.I. mode, where the operator's assistant answers under its own name. Then <b>Type now</b>. It types on the layout the text is written for &mdash; Greek on the Greek keys, Arabic on the Arabic, English on Dvorak, its fastest board &mdash; putting that layout in for the run, so you see the keys it strikes, and yours back when it is done or you stop it.<span class="help-blk"><button class="help-act" id="open-typist">&#9654; Open the typist</button></span>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop, the typist presses margin release and types on to the end of the carriage, and the last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom of the page it stops on its own.</div>
+<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a text out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so it comes off the platen as real typescript. Press it and say what to type: a test page or a piece of old writing from the shelf (a test page for every layout, the one in the machine first), a <i>.txt</i> file and which of its lines, your own words as the operator (typed under <i>[HUMAN OPERATOR]</i> and the time), or A.I. mode, where the operator's assistant answers under its own name. Then <b>Type now</b>. It types on the layout the text is written for &mdash; Greek on the Greek keys, Arabic on the Arabic, English on Dvorak, its fastest board &mdash; putting that layout in for the run, so you see the keys it strikes, and yours back when it is done or you stop it.<span class="help-blk"><button class="help-act" id="open-typist">&#9654; Open the typist</button></span>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop, the typist presses margin release and types on to the end of the carriage, and the last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom margin it puts the sheet on the pile and carries on on a fresh one; pull out to get them all.</div>
 </div>
 <div class="help-foot">
 <a class="help-donate" href="https://github.com/sponsors/ivan-khvostishkov" target="_blank" rel="noopener"><span class="hd-heart">&hearts;</span> Donate</a>
@@ -324,6 +338,15 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="ts-note">The operator's assistant answers on the sheet.</div></div>
 <div class="ts-foot"><button type="submit" class="ts-go" id="ts-go">Type now</button><span id="ts-msg" role="status"></span></div>
 </form>
+</div>
+<div id="feed-popup" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:9999;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px 0">
+<div class="help-box" id="feed-box">
+<button type="button" class="help-x" id="fd-x" title="Close">&#x2715;</button>
+<div class="help-head"><div class="help-title">Pull a page in</div><div class="help-sub">What goes into the machine?</div></div>
+<label class="fd-pile"><input type="checkbox" id="fd-pile"><span>Put the sheet in the machine on the pile first<small>The pile comes out with the next pull-out, the sheet in the machine last, all at once.</small></span></label>
+<div class="fd-ways"><button type="button" class="ts-go" id="fd-empty">Empty sheet</button><button type="button" class="ts-go" id="fd-file">Choose an image&hellip;</button></div>
+<div class="ts-note" style="margin-left:0">An image must be a sheet pulled from Clark Nova: 2480 &times; 3508 px upright or 3508 &times; 2480 sideways.</div>
+</div>
 </div>
 <div id="keyboard-area"></div>
 <!-- Inert strip along the very bottom edge: it belongs to no key and has no
@@ -1515,6 +1538,7 @@ function handleKeyDown(e){
   // The typist's dialog takes the keys the same way, except that its fields
   // are typed into: only Esc (close) and Enter (Type now) are its own.
   if(typistOpen()){typistKey(e);return;}
+  if(feedOpen()){feedKey(e);return;}
   if(e.repeat)return;
   if(c==='Escape'&&!autoRunning){openHelp();e.preventDefault();return;}
   // The typist holds the keyboard while it works. Any key takes it back — and
@@ -1546,7 +1570,7 @@ function handleKeyDown(e){
 function handleKeyUp(e){const c=e.code;
   // A dialog has the keyboard: a key let go there (the Shift of a system
   // layout switch, say) is no key of the machine's, and makes no sound.
-  if(helpOpen()||typistOpen()){if(c==='ShiftLeft'||c==='ShiftRight')shiftHeld=false;return;}
+  if(helpOpen()||typistOpen()||feedOpen()){if(c==='ShiftLeft'||c==='ShiftRight')shiftHeld=false;return;}
   if(c==='ShiftLeft'||c==='ShiftRight'){
     shiftHeld=false;
     if(shiftJustLocked){shiftJustLocked=false;hlK(c,0);return;}
@@ -2128,7 +2152,114 @@ function rememberPageName(name){
 function pullPageIn(){
   if(autoRunning)autoAbort();
   playMarRel();
+  openFeed();
+}
+
+// === THE PULL-IN DIALOG AND THE PILE ===
+// The top lever asks what goes in: an empty sheet, or an image of one. Ticked,
+// the box puts the sheet in the machine on the pile first, and the pile comes
+// out with the sheet in the machine at the next pull-out, every sheet its own
+// PNG. The pile is kept in memory: it lasts until it is pulled out or the
+// page is reloaded.
+const feedPop=document.getElementById('feed-popup');
+const PILE_STORE='clarknova.pile';
+const pile=[];            // {blob,name}: sheets waiting to come out
+let feedPile=false;       // the box as it stood when an image was asked for
+function feedOpen(){return feedPop.style.display!=='none';}
+function openFeed(){
+  try{document.getElementById('fd-pile').checked=localStorage.getItem(PILE_STORE)==='1';}catch(e){}
+  feedPop.style.display='flex';
+  document.getElementById('fd-empty').focus();
+}
+function closeFeed(){
+  feedPop.style.display='none';
+  if(feedPop.contains(document.activeElement))document.activeElement.blur();
+}
+function feedKey(e){
+  if(e.code==='Escape'){e.preventDefault();if(!e.repeat)closeFeed();}
+}
+document.getElementById('fd-pile').addEventListener('change',e=>{
+  try{localStorage.setItem(PILE_STORE,e.target.checked?'1':'0');}catch(err){}
+});
+feedPop.addEventListener('click',e=>{if(e.target===feedPop)closeFeed();});
+document.getElementById('fd-x').addEventListener('click',closeFeed);
+document.getElementById('fd-empty').addEventListener('click',()=>{
+  const toPile=document.getElementById('fd-pile').checked;
+  closeFeed();
+  if(toPile)pileSheet();
+  feedEmptySheet();
+});
+document.getElementById('fd-file').addEventListener('click',()=>{
+  feedPile=document.getElementById('fd-pile').checked;
+  closeFeed();
   document.getElementById('load-bg-input').click();
+});
+function updatePileBadge(){
+  const b=document.getElementById('pile-badge');
+  b.textContent=pile.length?String(pile.length+1):'';
+  b.classList.toggle('on',pile.length>0);
+  document.getElementById('paper-out').title=pile.length
+    ?'Pull the pages out \u2014 '+(pile.length+1)+' sheets: the pile and the one in the machine'
+    :'Pull the page out \u2014 save the sheet as a PNG';
+}
+// A name not already taken on the pile: two sheets pulled in the same minute
+// would otherwise come out under one name.
+function pileName(name){
+  const taken=n=>pile.some(s=>s.name===n);
+  if(!taken(name))return name;
+  const base=name.replace(/\.png$/i,'');
+  let i=2;while(taken(base+' ('+i+').png'))i++;
+  return base+' ('+i+').png';
+}
+// The sheet in the machine, as it stands now, onto the pile. It is copied at
+// once, before anything else touches the platen; the PNG is made from the copy.
+function pileSheet(){
+  const snap=document.createElement('canvas');
+  snap.width=CANVAS_W;snap.height=CANVAS_H;
+  snap.getContext('2d').drawImage(canvas,0,0);
+  const entry={blob:null,name:pileName(outName())};
+  pile.push(entry);updatePileBadge();
+  sheetPNG(snap).then(b=>{
+    if(b)entry.blob=b;
+    else{pile.splice(pile.indexOf(entry),1);updatePileBadge();sheetMsg('Could not put the sheet on the pile.',true);}
+  });
+}
+// A canvas as a tagged PNG blob, or null.
+function sheetPNG(c){
+  return new Promise(res=>{
+    if(!c.toBlob){res(null);return;}
+    c.toBlob(b=>{
+      if(!b){res(null);return;}
+      if(!b.arrayBuffer){res(b);return;}
+      b.arrayBuffer().then(buf=>new Blob([pngTagged(new Uint8Array(buf))],{type:'image/png'}),()=>b).then(res);
+    },'image/png');
+  });
+}
+// A fresh sheet of the stock, the way the machine stands: upright as it is,
+// sideways turned as the turn lever turns a sheet, credit and all. The carriage
+// goes back to the top of the page. putEmptySheet does it at once, with the
+// stock as far as it has been fetched; feedEmptySheet fetches it first if need be.
+function putEmptySheet(){
+  blankPaper();
+  const img=stockImg;
+  if(img&&img.naturalWidth===SHEET_SHORT&&img.naturalHeight===SHEET_LONG){
+    if(landscape){ctx.save();ctx.translate(CANVAS_W,0);ctx.rotate(Math.PI/2);ctx.drawImage(img,0,0);ctx.restore();}
+    else ctx.drawImage(img,0,0);
+  }
+  drawWatermark();
+  pulledInName='';
+  cursorRow=INITIAL_ROW;cursorCol=INITIAL_COL;marginReleased=false;
+  updateCursor();panToCursor();
+}
+function feedEmptySheet(){
+  if(autoRunning)autoAbort();
+  playRoll();
+  const done=()=>{putEmptySheet();sheetMsg('Empty sheet in'+(pile.length?' \u2014 '+pile.length+' on the pile':''));};
+  if(stockImg||location.protocol==='file:'){done();return;}
+  const img=new Image();
+  img.onload=function(){stockImg=img;done();};
+  img.onerror=done;
+  img.src=BLANK_SHEET;
 }
 // The sheet leaves tagged as sRGB. A canvas draws in sRGB, but the PNG the
 // browser writes says nothing about colour, so a viewer, an editor or a print
@@ -2203,22 +2334,31 @@ function pngTagged(u){
 function pullPageOut(){
   if(autoRunning)autoAbort();
   playMarRel();
-  const name=outName();
-  const probe=document.createElement('a');
-  const canDownload=('download' in probe);
-  function deliver(url,isBlob){
+  const name=pileName(outName());
+  const canDownload=('download' in document.createElement('a'));
+  // The pile goes first, in the order it was laid, then the sheet in the
+  // machine. A beat between files: a browser takes a burst of downloads from
+  // one click for a runaway page, and asks once before it allows them.
+  const piled=pile.splice(0).filter(s=>s.blob);
+  updatePileBadge();
+  function one(url,isBlob,n){
     if(canDownload){
-      probe.href=url;probe.download=name;
-      document.body.appendChild(probe);probe.click();
-      setTimeout(()=>{if(probe.parentNode)probe.parentNode.removeChild(probe);
+      const a=document.createElement('a');
+      a.href=url;a.download=n;
+      document.body.appendChild(a);a.click();
+      setTimeout(()=>{if(a.parentNode)a.parentNode.removeChild(a);
         if(isBlob)URL.revokeObjectURL(url);},2000);
-      sheetMsg('Pulled out as '+name);
     }else{
       // No download attribute (older iOS): the sheet opens on its own so it can
       // be long-pressed and saved, which is the only route the browser offers.
       window.open(url,'_blank');
-      sheetMsg('Sheet opened — long-press it to save');
     }
+  }
+  function deliver(url,isBlob){
+    piled.forEach((s,i)=>setTimeout(()=>one(URL.createObjectURL(s.blob),true,s.name),i*400));
+    setTimeout(()=>one(url,isBlob,name),piled.length*400);
+    if(!canDownload)sheetMsg('Sheet opened — long-press it to save');
+    else sheetMsg(piled.length?'Pulled out '+(piled.length+1)+' sheets, '+name+' last':'Pulled out as '+name);
   }
   // A blob, not a data: URL — a 2480x3508 PNG is megabytes, and browsers cap how
   // long a URL they will follow. toBlob can still hand back null, hence the
@@ -2266,6 +2406,7 @@ document.addEventListener('change',function(e){
         e.target.value='';
         return;
       }
+      if(feedPile){feedPile=false;pileSheet();}
       if(turned)setOrientation(!landscape);
       // Clear canvas with white, then draw loaded page on top (clean replace)
       blankPaper();
@@ -2330,6 +2471,9 @@ bindLever('paper-out',pullPageOut);
 // page the operator feeds in alike, rather than into the stock where a fed-in
 // page would replace it.
 const BLANK_SHEET='paper/blank-portrait.png';
+// The stock, once it has been fetched: kept, so a fresh sheet can go in at once
+// in the middle of a run, without a gap while the image loads.
+let stockImg=null;
 function blankPaper(){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,CANVAS_W,CANVAS_H);cellStrikes.clear();}
 function drawWatermark(){
   ctx.save();
@@ -2350,6 +2494,7 @@ function feedBlankSheet(done){
   // paper, and only a served one feeds in the printed stock.
   if(location.protocol==='file:'){blankPaper();finish();return;}
   img.onload=function(){
+    stockImg=img;
     blankPaper();
     // Only the asset's measurements are trusted: a file that is not the size of
     // the sheet is not drawn on it.
@@ -2446,6 +2591,11 @@ const AUTO_JITTER_MS=12;
 const AUTO_SPACE_MS=52;
 const AUTO_TAB_MS=120;
 const AUTO_CR_MS=240;
+// A sheet out onto the pile and a fresh one in: a pause, as for a hand.
+const AUTO_SHEET_MS=1100;
+// How many fresh sheets one run may take. Each one waiting on the pile is a PNG
+// held in memory, and a megabyte of text would otherwise run to hundreds.
+const AUTO_MAX_SHEETS=24;
 // The right margin stop. The typist does not wrap: like a typist who keeps
 // going without reaching for the return lever, it presses margin release at
 // the stop, types on to the end of the carriage, and the rest of the line
@@ -2588,10 +2738,18 @@ function strikeOrder(line,rtl){
 function autoCompile(text,startRow,startCol){
   const acts=[];
   const AUTO_MAX_COL=autoMaxCol(),AUTO_LINE_W=autoLineW();
-  let row=startRow,col=startCol,full=false,released=marginReleased;
+  let row=startRow,col=startCol,full=false,released=marginReleased,sheets=0;
+  // Past the last line above the bottom margin the sheet is full: it goes on
+  // the pile, a fresh one goes in, and the run carries on from its top line.
+  // A long text comes out as a pile of sheets at the next pull-out.
+  const lastRow=ROWS-TOP_CELLS;
   function cr(){
     const n=Math.floor(row)+1;
-    if(n>ROWS){full=true;return false;}
+    if(n>lastRow){
+      if(sheets>=AUTO_MAX_SHEETS){full=true;return false;}
+      sheets++;acts.push({t:'sheet'});
+      row=INITIAL_ROW;col=INITIAL_COL;released=false;return true;
+    }
     acts.push({t:'cr'});row=n;col=INITIAL_COL;released=false;return true;
   }
   // The carriage stops at the right margin. A line that is not done there is
@@ -2809,7 +2967,7 @@ function autoDone(){
   const wasFull=autoFull,then=autoThen;
   autoHalt(!!then&&!wasFull);
   if(then&&!wasFull){then();return;}
-  sheetMsg(wasFull?'End of the page — stopped, keyboard unlocked'
+  sheetMsg(wasFull?AUTO_MAX_SHEETS+' fresh sheets used — stopped, keyboard unlocked'
                   :'Finished '+autoName+' — keyboard unlocked');
 }
 function autoStep(){
@@ -2819,6 +2977,12 @@ function autoStep(){
   let d=AUTO_CHAR_MS;
   if(a.t==='ch'){typeCharacter(a.ch);if(a.c)autoFlash(a.c,a.s);}
   else if(a.t==='mr'){doMarRel();autoFlash('MarRel',false);d=AUTO_SPACE_MS;}
+  else if(a.t==='sheet'){
+    pileSheet();putEmptySheet();
+    playMarRel();setTimeout(playRoll,110);
+    sheetMsg('Sheet '+pile.length+' onto the pile \u2014 a fresh one in');
+    d=AUTO_SHEET_MS;
+  }
   else if(a.t==='bs'){doBackspace();autoFlash('Backspace',false);}
   else if(a.t==='sp'){doSpace();autoFlash('Space',false);d=AUTO_SPACE_MS;}
   else if(a.t==='tab'){doTab();autoFlash('Tab',false);d=AUTO_TAB_MS;}
