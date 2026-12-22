@@ -3188,6 +3188,7 @@ function openTypist(){
   document.getElementById('ts-count').value=tsLinesDefault();
   try{const v=localStorage.getItem(TS_STORE);if(v)tsPick(v);}catch(e){}
   tsSay('');tsGoing=false;
+  document.getElementById('ts-fresh').checked=false;
   tsPop.style.display='flex';
   if(tsSrc()==='ai')agCheck();
   const r=tsPop.querySelector('input[name="ts-src"]:checked');if(r)r.focus();
@@ -3235,10 +3236,10 @@ function typistKey(e){
 }
 document.getElementById('typist-form').addEventListener('submit',e=>{e.preventDefault();typistGo();});
 try{document.getElementById('ts-numbers').checked=localStorage.getItem('clarknova.numbers')==='1';}catch(e){}
-try{document.getElementById('ts-fresh').checked=localStorage.getItem('clarknova.fresh')==='1';}catch(e){}
-document.getElementById('ts-fresh').addEventListener('change',e=>{
-  try{localStorage.setItem('clarknova.fresh',e.target.checked?'1':'0');}catch(err){}
-});
+// Answer on a fresh sheet is off whenever the dialog opens: it is ticked for
+// the turn that wants it, not left on for every turn after. (An earlier version
+// remembered it; that setting is cleared.)
+try{localStorage.removeItem('clarknova.fresh');}catch(e){}
 document.getElementById('ts-numbers').addEventListener('change',e=>{
   try{localStorage.setItem('clarknova.numbers',e.target.checked?'1':'0');}catch(err){}
 });

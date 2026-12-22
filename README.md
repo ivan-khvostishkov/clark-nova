@@ -217,7 +217,7 @@ named in honour of Alan Turing, for the last two:
    `[OPERATOR'S ASSISTANT]` and the time it starts. For now the answer says what
    can be said about A.I. mode today. Tick **Answer on a fresh sheet** to have it
    answer at the top of an empty sheet, the sheet in the machine going on the
-   pile.
+   pile; it is off again the next time the dialog opens.
 
 Operator mode and A.I. mode are the two sides of an exchange, one turn each. A
 turn starts wherever you have put the carriage. Every turn of it ends
