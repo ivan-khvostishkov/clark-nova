@@ -2,7 +2,7 @@
 // the cache name suffix, so changing it is what makes clients drop the old
 // bundle. The build workflow and the About dialog both read it back from here,
 // so it must stay a plain quoted literal on one line.
-const VERSION = '605';
+const VERSION = '606';
 const CACHE_PREFIX = 'clark-nova-v';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const ASSETS = [
@@ -58,7 +58,10 @@ const ASSETS = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+    // Fetched past the browser's own HTTP cache: a new release must store the
+    // new files, not whatever copy of the old ones the browser still holds.
+    caches.open(CACHE_NAME).then(cache =>
+      cache.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' }))))
   );
   self.skipWaiting();
 });
@@ -83,6 +86,23 @@ self.addEventListener('message', event => {
 });
 
 self.addEventListener('fetch', event => {
+  // The page itself comes from the network first, so the machine that opens is
+  // always the latest release; the cached copy is only for when there is no
+  // network. Asked past the browser's own cache too, which may still hold the
+  // old page: the server answers "not modified" cheaply when nothing changed.
+  // Everything else (fonts, sounds, the shelf) is served from the cache.
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request.url, { cache: 'no-cache', credentials: 'same-origin' }).then(response => {
+        if (response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put('/index.html', clone));
+        }
+        return response;
+      }).catch(() => caches.match('/index.html'))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
