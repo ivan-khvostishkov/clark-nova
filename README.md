@@ -161,8 +161,9 @@ from, then **Type now**:
    picked to begin with) or a piece of old writing from the archive, with a
    **Download** button for the plain text file itself.
 2. **From a file** — a `.txt` of your own, from a given line (1 to begin with)
-   for a given number of lines (as many as fit on an empty sheet: 44 upright,
-   30 sideways). Typed as it is, like the shelf.
+   for a given number of lines (as many as fit between the carriage and the
+   bottom margin, clear of the credit at the foot: 40 upright and 26 sideways on
+   an empty sheet). Typed as it is, like the shelf.
 3. **As the operator** — your own words, typed or pasted into the dialog, under
    `[HUMAN OPERATOR] * Tue, 22 Dec 2026, 07:22` (the time you press Type now)
    and an empty line.
