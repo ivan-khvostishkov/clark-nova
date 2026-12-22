@@ -323,7 +323,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-sec"><b>Margins:</b> The top one shows in where the carriage starts. The bottom one is the faint credit at the foot of the sheet &mdash; printed on the paper, not typed, and marking about where the type should stop. The machine itself prints nothing on a page but the type and its own watermark, which is a shade off white and meant not to be seen.</div>
 </div>
 <div class="help-pane" data-pane="typist">
-<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a text out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so it comes off the platen as real typescript. Press it and say what to type: a test page or a piece of old writing from the shelf (a test page for every layout, the one in the machine first), a <i>.txt</i> file and which of its lines (with <b>Line numbers</b> ticked, each line's number in the file goes in the left margin, flush against it, typed as a typist would: back a space for each digit and one more, the number, a space), or the <b>Turing machine</b>, in honour of Alan Turing: Operator mode, your own words under <i>[HUMAN OPERATOR]</i> and the time, or A.I. mode, where the operator's assistant answers under <i>[OPERATOR'S ASSISTANT]</i>. Then <b>Type now</b>. It types on the layout the text is written for &mdash; Greek on the Greek keys, Arabic on the Arabic, English on Dvorak, its fastest board &mdash; putting that layout in for the run, so you see the keys it strikes, and yours back when it is done or you stop it.<span class="help-blk"><button class="help-act" id="open-typist">&#9654; Open the typist</button></span>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop, the typist presses margin release and types on to the end of the carriage, and the last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom margin it puts the sheet on the pile and carries on on a fresh one; pull out to get them all.</div>
+<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a text out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so it comes off the platen as real typescript. Press it and say what to type: a test page or a piece of old writing from the shelf (a test page for every layout, the one in the machine first), a <i>.txt</i> file and which of its lines (with <b>Line numbers</b> ticked, each line's number in the file goes in the left margin, two spaces off the text, typed as a typist would: back a space for each digit and two more, the number, two spaces), or the <b>Turing machine</b>, in honour of Alan Turing: Operator mode, your own words under <i>[HUMAN OPERATOR]</i> and the time, or A.I. mode, where the operator's assistant answers under <i>[OPERATOR'S ASSISTANT]</i>. Then <b>Type now</b>. It types on the keys that carry what it strikes, so you see them: it stays on the layout in the machine while it has the next character, and when it does not, puts in one that does &mdash; Dvorak first, its fastest board &mdash; and stays there until the next character that one lacks. A German text goes on in Dvorak until its first umlaut, then stays in German. Your layout comes back when it is done or you stop it.<span class="help-blk"><button class="help-act" id="open-typist">&#9654; Open the typist</button></span>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop, the typist presses margin release and types on to the end of the carriage, and the last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom margin it puts the sheet on the pile and carries on on a fresh one; pull out to get them all.</div>
 </div>
 <div class="help-foot">
 <a class="help-donate" href="https://github.com/sponsors/ivan-khvostishkov" target="_blank" rel="noopener"><span class="hd-heart">&hearts;</span> Donate</a>
@@ -2808,17 +2808,33 @@ function autoCompile(text,startRow,startCol,opts){
       else{acts.push({t:'sp'});col++;}
     }
   }
+  // The typist strikes on the board in the machine as long as it carries the
+  // character; when it does not, it puts in one that does (Dvorak first) and
+  // stays on it until a character that one lacks. A German text goes on in
+  // Dvorak until its first umlaut, then stays in German. A character on no
+  // key at all (a sign of a block no key carries) is struck where it is.
+  let lay=layoutId;
+  const LAY_TRY=['dvorak',...LAYOUT_ORDER.filter(id=>id!=='dvorak'&&LAYOUTS[id].group!=='drawn')];
+  function keyFor(ch){
+    let k=LAYOUTS[lay].map[ch];
+    if(!k){
+      const id=LAY_TRY.find(id=>LAYOUTS[id].map[ch]);
+      if(id){acts.push({t:'lay',id:id});lay=id;k=LAYOUTS[id].map[ch];}
+    }
+    return k||null;
+  }
   function strike(t){
     if(!t.over)pastStop();
     // A substitution can land on a space (a no-break space inside a word, say),
     // and the space bar is not one of the character keys. At the end of the
     // carriage a space moves nothing, so it is not pressed.
     if(t.ch===' '){if(col<HARD_RIGHT){acts.push({t:'sp'});col++;}return;}
+    const k=keyFor(t.ch);
     // A mark goes over the letter before it: back a space, then strike.
     if(t.over&&col>INITIAL_COL){acts.push({t:'bs'});col--;}
     // At the end of the carriage the type still strikes, but the carriage does
     // not move: the rest of the line piles up in the last column.
-    acts.push({t:'ch',ch:t.ch,c:t.c,s:t.s});if(col<HARD_RIGHT)col++;
+    acts.push({t:'ch',ch:t.ch,c:k?k.c:null,s:k?k.s:false});if(col<HARD_RIGHT)col++;
   }
   // A run starts wherever the carriage stands. On a sheet already half typed the
   // typist carries straight on from the cursor instead of winding the carriage
@@ -2855,18 +2871,18 @@ function autoCompile(text,startRow,startCol,opts){
     // where the file thinks it is.
     let atLineStart=true,aligned=li===0?!resumed:true;
     // A line number goes in the margin as a typist puts it there: back a space
-    // for each digit and one more, the number, a space, and the carriage is
-    // where it started, the numbers set flush against the margin. A line taken
+    // for each digit and two more, the number, two spaces, and the carriage is
+    // where it started, the numbers set two spaces off the text. A line taken
     // up in the middle (a run resumed mid-line) has its start elsewhere, and
     // goes unnumbered. Right to left the digits go in last first, so the number
     // still reads the right way in the right-hand margin.
     if(opts&&opts.numbers&&col===INITIAL_COL){
       const digits=autoMapWord(String(opts.first+li));
       const n=String(opts.first+li).length;
-      if(n<INITIAL_COL-1){
-        for(let k=0;k<=n;k++){acts.push({t:'bs'});col--;}
+      if(n<INITIAL_COL-2){
+        for(let k=0;k<n+2;k++){acts.push({t:'bs'});col--;}
         (dirs[li]?digits.slice().reverse():digits).forEach(strike);
-        acts.push({t:'sp'});col++;
+        acts.push({t:'sp'},{t:'sp'});col+=2;
       }
     }
     while(i<line.length){
@@ -2929,50 +2945,11 @@ let autoRunning=false,autoActs=null,autoIdx=0,autoTimer=null,autoFull=false,auto
 // What to type once this run has finished, if anything: a run whose text is
 // only known when the carriage gets there (the time a line is begun, say).
 let autoThen=null;
-// The typist types on the board the text was written for, so the keys it
-// strikes are the ones that light up: it puts that layout in for the run and
-// the operator's own back when the run is over, finished or stopped. English
-// goes on Dvorak, the board it is quickest on. This is the layout to put back.
+// The typist types on boards that carry what it strikes, so the keys it
+// strikes are the ones that light up: it puts them in as the text calls for
+// them (see keyFor in autoCompile) and the operator's own back when the run
+// is over, finished or stopped. This is the layout to put back.
 let autoHome=null;
-function autoEnglish(text){
-  const letters=String(text).match(/\p{L}/gu);
-  return !!letters&&letters.every(c=>/[A-Za-z]/.test(c));
-}
-// The faces a layout's keys are struck in, other than the machine's own.
-const layoutFaceCache={};
-function layoutFaces(id){
-  if(!layoutFaceCache[id]){
-    const s=new Set();
-    LAYOUTS[id].rows.forEach(r=>r.forEach(k=>{
-      for(const ch of[k.l,k.u])if(ch){const f=faceFor(ch);if(f!==FACE_MAIN)s.add(f);}
-    }));
-    layoutFaceCache[id]=s;
-  }
-  return layoutFaceCache[id];
-}
-// The layout that carries most of the text: a character on one of its keys
-// counts twice, one in its script but on no key of it (a sign of the block no
-// key carries, an Arabic letter in a shape of its own) once. A tie keeps the
-// layout in the machine. Scripts beyond Unicode are never chosen: no text
-// holds them.
-function autoLayoutFor(text){
-  const s=String(text).normalize('NFC');
-  if(autoEnglish(s))return /^dvorak/.test(layoutId)?layoutId:'dvorak';
-  const chars=[...s].filter(c=>!/\s/.test(c));
-  let best=layoutId,bestN=-1;
-  for(const id of[layoutId,...LAYOUT_ORDER]){
-    const L=LAYOUTS[id];
-    if(!L||L.group==='drawn')continue;
-    const faces=layoutFaces(id);
-    let n=0;
-    for(const c of chars){
-      if(L.map[c])n+=2;
-      else if(faces.has(faceFor(c)))n+=1;
-    }
-    if(n>bestN){best=id;bestN=n;}
-  }
-  return best;
-}
 function autoRestoreLayout(){
   if(!autoHome)return;
   const h=autoHome;autoHome=null;
@@ -3022,6 +2999,12 @@ function autoStep(){
   let d=AUTO_CHAR_MS;
   if(a.t==='ch'){typeCharacter(a.ch);if(a.c)autoFlash(a.c,a.s);}
   else if(a.t==='mr'){doMarRel();autoFlash('MarRel',false);d=AUTO_SPACE_MS;}
+  else if(a.t==='lay'){
+    if(!autoHome)autoHome=layoutId;
+    setLayout(a.id,true);
+    sheetMsg('Keyboard: '+LAYOUTS[a.id].name+' \u2014 typing '+autoName);
+    d=AUTO_TAB_MS;
+  }
   else if(a.t==='sheet'){
     pileSheet();putEmptySheet();
     playMarRel();setTimeout(playRoll,110);
@@ -3055,11 +3038,6 @@ function autoStart(text,name,opts){
   });
 }
 function autoBegin(text,name,opts){
-  const want=autoLayoutFor(text);
-  if(want!==layoutId){
-    if(!autoHome)autoHome=layoutId;
-    setLayout(want,true);
-  }
   const c=autoCompile(text,cursorRow,cursorCol,opts);
   if(!c.acts.length){
     autoThen=null;autoRestoreLayout();
@@ -3305,16 +3283,23 @@ function layoutChars(id){
 }
 // temp: the typist borrowing a layout for a run. It is not remembered for the
 // next visit, so a reload in the middle of a run still finds the operator's own.
+// A borrowed layout put in by the typist in the middle of a run (temp, with
+// the run going) changes the keys and nothing else: the run goes on, the
+// carriage keeps the direction the run gave it, and the strikes do not wait
+// for faces, which were loaded for the whole text before the run began.
 function setLayout(id,temp){
   if(!LAYOUTS[id]||id===layoutId)return;
-  if(autoRunning)autoAbort();
+  const midRun=temp&&autoRunning;
+  if(autoRunning&&!midRun)autoAbort();
   layoutId=id;
   // The keys go up at once; striking waits until the layout's faces are in.
-  layoutLoading=true;
-  loadFacesFor(layoutChars(id)).then(()=>{if(layoutId===id){layoutLoading=false;buildKB();uSL();}});
+  if(!midRun){
+    layoutLoading=true;
+    loadFacesFor(layoutChars(id)).then(()=>{if(layoutId===id){layoutLoading=false;buildKB();uSL();}});
+  }
   if(!temp){try{localStorage.setItem(LAYOUT_STORE,id);}catch(e){}}
   applyLayoutMaps();
-  setCarriageDir(LAYOUTS[id].rtl);
+  if(!midRun)setCarriageDir(LAYOUTS[id].rtl);
   buildKB();uSL();
   const vx=viewX,vy=viewY,vs=viewScale;
   layout();

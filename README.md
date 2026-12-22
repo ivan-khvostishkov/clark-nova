@@ -178,10 +178,10 @@ from, then **Type now**:
    for a given number of lines (an empty sheet's worth between the margins,
    clear of the credit at the foot: 40 upright, 26 sideways; lines past the
    bottom margin go on a fresh sheet). Typed as it is, like the shelf. Tick **Line numbers** to
-   put each line's number in the file in the left margin, flush against it: the
-   typist backs a space for each digit and one more, types the number and a
-   space, and is back where the line starts — from line 142, `142 ` sits just
-   left of the margin.
+   put each line's number in the file in the left margin, two spaces off the
+   text: the typist backs a space for each digit and two more, types the number
+   and two spaces, and is back where the line starts — from line 142, `142  `
+   sits just left of the margin.
 The dialog has two tabs: **Texts**, for the first two, and the **Turing machine**,
 named in honour of Alan Turing, for the last two:
 
@@ -200,12 +200,13 @@ with an empty line, and the carriage waits on the line below.
 
 Esc closes the dialog; Enter types now (Ctrl+Enter from inside the text).
 
-- **It types on the layout the text is written for.** The typist puts in the
-  layout that carries most of the text — Greek on the Greek keys, Arabic on the
-  Arabic, Devanagari on the Sanskrit — so the keys it strikes light up, and puts
-  yours back when it is done or you stop it. A text whose letters are all Latin
-  goes on Dvorak, the typist's fastest board. A reload in the meantime still finds
-  yours.
+- **It types on the keys that carry the text.** The typist stays on the layout in
+  the machine for as long as it has the next character. When it does not, it puts
+  in a layout that does — Dvorak first, its fastest board — and stays on that one
+  until a character it lacks. A German text goes on in Dvorak until its first
+  umlaut, then stays in German; an English one on a Russian machine goes over to
+  Dvorak at its first letter. The keys it strikes light up, and your layout comes
+  back when it is done or you stop it. A reload in the meantime still finds yours.
 
 - It **types rather than draws**: every character goes through the same strike as
   a key press, so it is bound by the same carriage — ink build-up, the bell at
