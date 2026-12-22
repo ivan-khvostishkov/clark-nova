@@ -3113,8 +3113,12 @@ function tsSrc(){const r=tsPop.querySelector('input[name="ts-src"]:checked');ret
 function tsPick(v){
   const r=tsPop.querySelector('input[name="ts-src"][value="'+v+'"]');
   if(!r)return;
+  const was=r.checked;
   r.checked=true;
   const pane=r.closest('.ts-pane');if(pane)tsShowTab(pane.dataset.tspane);
+  // The agent is asked for when A.I. mode is picked, not at every touch of
+  // the dialog (typing in the operator's text picks its own section).
+  if(v==='ai'&&!was&&typistOpen())agCheck();
 }
 // Two tabs: texts to type (the shelf, a file) and the Turing machine (the two
 // turns of an exchange). A tab shows what Type now will type: opening one picks
@@ -3122,7 +3126,6 @@ function tsPick(v){
 function tsShowTab(name){
   tsPop.querySelectorAll('.ts-tab').forEach(b=>b.classList.toggle('on',b.dataset.tstab===name));
   tsPop.querySelectorAll('.ts-pane').forEach(p=>p.classList.toggle('on',p.dataset.tspane===name));
-  if(name==='turing'&&typistOpen())agCheck();
 }
 document.getElementById('ts-tabs').addEventListener('click',e=>{
   const b=e.target.closest('.ts-tab');if(!b)return;
@@ -3186,7 +3189,7 @@ function openTypist(){
   try{const v=localStorage.getItem(TS_STORE);if(v)tsPick(v);}catch(e){}
   tsSay('');tsGoing=false;
   tsPop.style.display='flex';
-  if(tsPop.querySelector('.ts-pane.on').dataset.tspane==='turing')agCheck();
+  if(tsSrc()==='ai')agCheck();
   const r=tsPop.querySelector('input[name="ts-src"]:checked');if(r)r.focus();
 }
 function closeTypist(){
@@ -3201,6 +3204,7 @@ tsPop.querySelectorAll('.ts-opt').forEach(sec=>{
   sec.addEventListener('change',()=>tsPick(sec.dataset.src));
 });
 tsPop.addEventListener('click',e=>{if(e.target===tsPop)closeTypist();});
+tsPop.addEventListener('change',e=>{if(e.target.name==='ts-src'&&e.target.value==='ai')agCheck();});
 document.getElementById('ts-x').addEventListener('click',closeTypist);
 document.getElementById('ts-choose').addEventListener('click',()=>{
   tsPick('file');document.getElementById('load-txt-input').click();

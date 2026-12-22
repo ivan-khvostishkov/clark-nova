@@ -233,7 +233,7 @@ an agent running on the same computer — JRock's
 Without `?jrock` nothing of this runs: the machine never calls the agent, and A.I.
 mode gives its usual answer.
 
-- **Finding the agent.** When the Turing machine tab opens, the machine asks
+- **Finding the agent.** When A.I. mode is picked, the machine asks
   `http://127.0.0.1:47477/clarknova/v1/status` and says under A.I. mode whether the
   A.I. is ready on this machine. Chrome and Edge ask once for permission to reach
   this machine (Local Network Access); allow it. With no agent, A.I. mode gives its
