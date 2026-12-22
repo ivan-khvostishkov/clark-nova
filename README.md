@@ -190,7 +190,9 @@ named in honour of Alan Turing, for the last two:
    and an empty line.
 4. **A.I. mode** — the operator's assistant answers under
    `[OPERATOR'S ASSISTANT]` and the time it starts. For now the answer says what
-   can be said about A.I. mode today.
+   can be said about A.I. mode today. Tick **Answer on a fresh sheet** to have it
+   answer at the top of an empty sheet, the sheet in the machine going on the
+   pile.
 
 Operator mode and A.I. mode are the two sides of an exchange, one turn each. A
 turn starts wherever you have put the carriage. Every turn of it ends

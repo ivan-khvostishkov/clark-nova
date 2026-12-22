@@ -73,6 +73,7 @@ padding:4px 8px;font:inherit;font-size:10px;cursor:pointer;-webkit-tap-highlight
 .ts-opt{border-top:1px solid #444;padding:8px 0}
 .ts-opt>label{display:flex;align-items:center;gap:6px;color:#eee;font-weight:700;cursor:pointer}
 .ts-opt input[type=radio]{margin:0;accent-color:#5ab4ac}
+.ts-opt input[type=checkbox]{accent-color:#5ab4ac}
 .ts-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 0 20px}
 .ts-note{color:#888;font-size:9px;margin:4px 0 0 20px}
 .ts-in{background:#1e1e1e;color:#ddd;border:1px solid #555;border-radius:4px;
@@ -349,7 +350,8 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <textarea class="ts-in" id="ts-text" spellcheck="false" placeholder="Type or paste what you have to say" aria-label="Text to type"></textarea>
 <div class="ts-note">Typed under [HUMAN OPERATOR] and the time you press Type now.</div></div>
 <div class="ts-opt" data-src="ai"><label><input type="radio" name="ts-src" value="ai"> A.I. mode</label>
-<div class="ts-note">Typed under [OPERATOR'S ASSISTANT] and the time it starts to answer.</div></div>
+<div class="ts-note">Typed under [OPERATOR'S ASSISTANT] and the time it starts to answer.</div>
+<div class="ts-row"><label><input type="checkbox" id="ts-fresh"> Answer on a fresh sheet</label><span class="ts-note" style="margin:0">the sheet in the machine goes on the pile</span></div></div>
 </div>
 <div class="ts-foot"><button type="submit" class="ts-go" id="ts-go">Type now</button><span id="ts-msg" role="status"></span></div>
 </form>
@@ -3213,6 +3215,10 @@ function typistKey(e){
 }
 document.getElementById('typist-form').addEventListener('submit',e=>{e.preventDefault();typistGo();});
 try{document.getElementById('ts-numbers').checked=localStorage.getItem('clarknova.numbers')==='1';}catch(e){}
+try{document.getElementById('ts-fresh').checked=localStorage.getItem('clarknova.fresh')==='1';}catch(e){}
+document.getElementById('ts-fresh').addEventListener('change',e=>{
+  try{localStorage.setItem('clarknova.fresh',e.target.checked?'1':'0');}catch(err){}
+});
 document.getElementById('ts-numbers').addEventListener('change',e=>{
   try{localStorage.setItem('clarknova.numbers',e.target.checked?'1':'0');}catch(err){}
 });
@@ -3253,7 +3259,13 @@ function typistGo(){
     // onto it, and the cap stops a stray 400 MB file being loaded whole.
     reader.readAsText(file.slice(0,1<<20));
   }else{
-    tsGoing=true;closeTypist();playMarRel();aiMode();
+    tsGoing=true;closeTypist();playMarRel();
+    // Ticked, the answer starts at the top of a fresh sheet and the sheet in
+    // the machine goes on the pile, to come out with it at the pull-out.
+    if(document.getElementById('ts-fresh').checked){
+      pileSheet();putEmptySheet();setTimeout(playRoll,110);
+    }
+    aiMode();
   }
 }
 
