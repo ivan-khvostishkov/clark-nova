@@ -351,7 +351,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="ts-note" style="margin:0 0 4px">In honour of Alan Turing: an exchange on paper, one turn at a time.</div>
 <div class="ts-opt" data-src="text"><label><input type="radio" name="ts-src" value="text"> Operator mode</label>
 <textarea class="ts-in" id="ts-text" spellcheck="false" placeholder="Type or paste what you have to say" aria-label="Text to type"></textarea>
-<div class="ts-note">Typed under [HUMAN OPERATOR] and the time you press Type now.</div></div>
+<div class="ts-note">Typed under [HUMAN OPERATOR] and the time you press Type now. Leave it empty to have the heading typed alone and type the turn yourself.</div></div>
 <div class="ts-opt" data-src="ai"><label><input type="radio" name="ts-src" value="ai"> A.I. mode</label>
 <div class="ts-note">Typed under [OPERATOR'S ASSISTANT] and the time it starts to answer.</div>
 <div class="ts-note" id="ts-ai-status" hidden></div>
@@ -3254,12 +3254,13 @@ function typistGo(){
     fetch(path).then(r=>{if(!r.ok)throw new Error();return r.text();})
       .then(t=>autoStart(t,title)).catch(()=>sheetMsg('Could not read '+path+'.',true));
   }else if(src==='text'){
-    const t=document.getElementById('ts-text').value;
-    if(!t.trim()){tsSay('Nothing to type yet.');document.getElementById('ts-text').focus();return;}
+    const t=document.getElementById('ts-text').value.replace(/\s+$/,'');
     tsGoing=true;closeTypist();playMarRel();
     // The operator's own words, under their name and the time Type now was
-    // pressed, as the assistant's answer is under its own.
-    autoStart(opLine(new Date())+t.replace(/\s+$/,'')+'\n\n','your text');
+    // pressed, as the assistant's answer is under its own. With nothing in the
+    // box (or only blanks) the heading alone is typed, and the operator types
+    // the turn by hand on the line the carriage is left on.
+    autoStart(opLine(new Date())+(t?t+'\n\n':''),'your text');
   }else if(src==='file'){
     if(!tsFile){tsSay('Choose a file first.');document.getElementById('ts-choose').focus();return;}
     const start=tsInt('ts-start',1),count=tsInt('ts-count',tsLinesDefault());

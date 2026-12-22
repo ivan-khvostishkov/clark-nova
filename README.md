@@ -212,7 +212,8 @@ named in honour of Alan Turing, for the last two:
 
 3. **Operator mode** — your own words, typed or pasted into the dialog, under
    `[HUMAN OPERATOR] * Tue, 22 Dec 2026, 07:22` (the time you press Type now)
-   and an empty line.
+   and an empty line. Left empty (or only blanks), it types the heading alone and
+   leaves the carriage under it for you to type the turn by hand.
 4. **A.I. mode** — the operator's assistant answers under
    `[OPERATOR'S ASSISTANT]` and the time it starts. For now the answer says what
    can be said about A.I. mode today. Tick **Answer on a fresh sheet** to have it
