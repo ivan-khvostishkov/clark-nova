@@ -3127,15 +3127,13 @@ function tsShelfChanged(){
   dl.href=tsShelf.value;dl.download=tsShelf.value.slice(tsShelf.value.lastIndexOf('/')+1);
 }
 tsShelf.addEventListener('change',tsShelfChanged);
-// How many lines fit from where the carriage stands down to the bottom margin:
-// what a file is cut to unless the operator says otherwise. The bottom margin
-// is as deep as the top one, four rows, which keeps the type clear of the
-// credit at the foot of the sheet. On an empty sheet that is 40 lines upright
-// and 26 sideways; on one half typed, what is left.
-function tsLinesDefault(){
-  const last=ROWS-TOP_CELLS;
-  return Math.max(1,last-Math.ceil(cursorRow)+1);
-}
+// How many lines an empty sheet holds between its margins: what a file is cut
+// to unless the operator says otherwise. The bottom margin is as deep as the
+// top one, four rows, which keeps the type clear of the credit at the foot of
+// the sheet: 40 lines upright, 26 sideways. It does not shrink with the
+// carriage further down: a run that reaches the bottom margin piles the sheet
+// and carries on on a fresh one.
+function tsLinesDefault(){return (ROWS-TOP_CELLS)-INITIAL_ROW+1;}
 function openTypist(){
   // The test page of the layout in the machine is what is on offer, unless the
   // operator has picked something else since the layout was last changed.

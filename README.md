@@ -176,9 +176,9 @@ from, then **Type now**:
    picked to begin with) or a piece of old writing from the archive, with a
    **Download** button for the plain text file itself.
 2. **From a file** — a `.txt` of your own, from a given line (1 to begin with)
-   for a given number of lines (as many as fit between the carriage and the
-   bottom margin, clear of the credit at the foot: 40 upright and 26 sideways on
-   an empty sheet). Typed as it is, like the shelf. Tick **Line numbers** to
+   for a given number of lines (an empty sheet's worth between the margins,
+   clear of the credit at the foot: 40 upright, 26 sideways; lines past the
+   bottom margin go on a fresh sheet). Typed as it is, like the shelf. Tick **Line numbers** to
    put each line's number in the file in the left margin, flush against it: the
    typist backs a space for each digit and one more, types the number and a
    space, and is back where the line starts — from line 142, `142 ` sits just
