@@ -161,8 +161,9 @@ knobs still sit between them.
 
 ### The rulers
 
-The two rulers count the columns, with the margin stops as red notches. A teal
-triangle and a faint teal band mark the column the carriage is on.
+The two rulers count the columns, with the margin stops as red notches. A small
+steel pointer, and a faint sheen across the column, mark the column the carriage
+is on.
 
 ### The typist
 

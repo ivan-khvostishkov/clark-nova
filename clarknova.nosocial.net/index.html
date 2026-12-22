@@ -90,14 +90,17 @@ padding:7px 22px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
 /* A phone zooms the page onto any field set smaller than 16px when it takes the
    focus; at 16px it leaves the page as it is. */
 @media (max-width:600px){.ts-in{font-size:16px}}
-/* Where the carriage is, on both rulers: a teal triangle over the current
-   column and a faint band across it. Teal, so the red margin notches stay the
-   only red on the rulers. */
+/* Where the carriage is, on both rulers: a small steel pointer over the
+   current column, machined like the type bars and the margin stops, and the
+   faintest sheen across the column. The red margin notches stay the only colour
+   on the rulers. */
 .col-mark{position:absolute;top:0;height:100%;pointer-events:none;
-background:rgba(90,180,172,0.16)}
+background:rgba(255,255,255,0.05)}
 .col-mark::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
-border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #5ab4ac}
-#ruler-bottom .col-mark::before{top:auto;bottom:0;border-top:none;border-bottom:6px solid #5ab4ac}
+width:11px;height:8px;clip-path:polygon(0 0,100% 0,50% 100%);
+background:linear-gradient(to right,#5c5f63 0%,#e9ecef 38%,#b4b8bd 52%,#7d8186 78%,#4a4d51 100%);
+filter:drop-shadow(0 1px 0 rgba(0,0,0,0.8))}
+#ruler-bottom .col-mark::before{top:auto;bottom:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
 /* The pull-in dialog: two ways in, side by side, and the pile above them. */
 .fd-pile{display:flex;align-items:flex-start;gap:8px;border-top:1px solid #444;
 padding:8px 0;color:#eee;cursor:pointer}
