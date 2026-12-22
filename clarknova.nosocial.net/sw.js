@@ -2,7 +2,7 @@
 // the cache name suffix, so changing it is what makes clients drop the old
 // bundle. The build workflow and the About dialog both read it back from here,
 // so it must stay a plain quoted literal on one line.
-const VERSION = '609';
+const VERSION = '610';
 const CACHE_PREFIX = 'clark-nova-v';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const ASSETS = [
@@ -86,6 +86,9 @@ self.addEventListener('message', event => {
 });
 
 self.addEventListener('fetch', event => {
+  // The A.I. agent on this machine, and anything that is not a GET, go to the
+  // network untouched: no cache, and no second fetch wrapped round a stream.
+  if (new URL(event.request.url).hostname === '127.0.0.1' || event.request.method !== 'GET') return;
   // The page itself comes from the network first, so the machine that opens is
   // always the latest release; the cached copy is only for when there is no
   // network. Asked past the browser's own cache too, which may still hold the

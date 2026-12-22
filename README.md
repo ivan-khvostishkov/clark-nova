@@ -198,6 +198,40 @@ Operator mode and A.I. mode are the two sides of an exchange, one turn each. A
 turn starts wherever you have put the carriage. Every turn of it ends
 with an empty line, and the carriage waits on the line below.
 
+#### A.I. mode with an agent on your own machine
+
+Opened as **`https://clarknova.nosocial.net/?jrock`**, A.I. mode is answered by
+an agent running on the same computer — JRock's
+[`JRockClarkNova`](https://github.com/ivan-khvostishkov/jrock/tree/main/samples/agents)
+— by the protocol **`clarknova/1`**:
+[CLARK-NOVA-PROTOCOL.md](https://github.com/ivan-khvostishkov/jrock/blob/main/samples/agents/CLARK-NOVA-PROTOCOL.md).
+Without `?jrock` nothing of this runs: the machine never calls the agent, and A.I.
+mode gives its usual answer.
+
+- **Finding the agent.** When the Turing machine tab opens, the machine asks
+  `http://127.0.0.1:47477/clarknova/v1/status` and says under A.I. mode whether the
+  A.I. is ready on this machine. Chrome and Edge ask once for permission to reach
+  this machine (Local Network Access); allow it. With no agent, A.I. mode gives its
+  usual answer.
+- **A turn.** Type now types `[OPERATOR'S ASSISTANT]` and the time, then sends the
+  sheets as they stand — the pile in the order it was laid, the sheet in the
+  machine last, as 2480 × 3508 PNGs (at most 64) — with every Unicode keyboard of
+  the machine, the one in the machine first. The sheets must be upright: a
+  sideways one is refused in the dialog.
+- **The answer** comes back as keystrokes, struck as they arrive with no delay of
+  the machine's own: Backspace, carriage return, corrections overstruck as on
+  paper. It goes through the typist's own path: the board that carries each key
+  put in (Dvorak for English), margin release at the stop, a fresh sheet on the
+  pile at the bottom margin, right-to-left lines turned, Arabic letters joined,
+  marks struck over their letters. Any key stops it. When it ends, the turn's
+  empty line follows, as always.
+- **No answer** — the agent's `message` is shown in the typist's dialog, and nothing
+  more is typed.
+
+The agent runs on your own machine, with your own model. A.I. mode built into Clark
+Nova itself, answered by an agent we host, is not free to run: to have it switched
+on as the default, please sponsor the typist and write to clarknova@nosocial.net.
+
 Esc closes the dialog; Enter types now (Ctrl+Enter from inside the text).
 
 - **It types on the keys that carry the text.** The typist stays on the layout in

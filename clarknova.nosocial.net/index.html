@@ -351,6 +351,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="ts-note">Typed under [HUMAN OPERATOR] and the time you press Type now.</div></div>
 <div class="ts-opt" data-src="ai"><label><input type="radio" name="ts-src" value="ai"> A.I. mode</label>
 <div class="ts-note">Typed under [OPERATOR'S ASSISTANT] and the time it starts to answer.</div>
+<div class="ts-note" id="ts-ai-status" hidden></div>
 <div class="ts-row"><label><input type="checkbox" id="ts-fresh"> Answer on a fresh sheet</label><span class="ts-note" style="margin:0">the sheet in the machine goes on the pile</span></div></div>
 </div>
 <div class="ts-foot"><button type="submit" class="ts-go" id="ts-go">Type now</button><span id="ts-msg" role="status"></span></div>
@@ -2246,9 +2247,11 @@ function pileSheet(){
   const snap=document.createElement('canvas');
   snap.width=CANVAS_W;snap.height=CANVAS_H;
   snap.getContext('2d').drawImage(canvas,0,0);
-  const entry={blob:null,name:pileName(outName())};
+  // w, h: the sheet's size as it was laid, upright or sideways. ready: settles
+  // once the PNG is made, for whatever needs the pile's sheets themselves.
+  const entry={blob:null,name:pileName(outName()),w:CANVAS_W,h:CANVAS_H,ready:null};
   pile.push(entry);updatePileBadge();
-  sheetPNG(snap).then(b=>{
+  entry.ready=sheetPNG(snap).then(b=>{
     if(b)entry.blob=b;
     else{pile.splice(pile.indexOf(entry),1);updatePileBadge();sheetMsg('Could not put the sheet on the pile.',true);}
   });
@@ -2764,6 +2767,14 @@ function strikeOrder(line,rtl){
   }
   return cl.map((c,m)=>(rtl!==inRun[m])&&MIRROR[c]?MIRROR[c]:c).join('');
 }
+// The boards the typist works, and the order it reaches for them in when the
+// one in the machine lacks a character: Dvorak first, never Clark Nova or US
+// (see keyFor in autoCompile). The answer stream of A.I. mode goes by the same.
+const TYPIST_NOT=new Set(['clarknova','us']);
+function typistBoardFor(ch){
+  if(LAYOUTS.dvorak.map[ch])return 'dvorak';
+  return LAYOUT_ORDER.find(id=>!TYPIST_NOT.has(id)&&LAYOUTS[id].group!=='drawn'&&LAYOUTS[id].map[ch])||null;
+}
 // opts.numbers: each line is numbered, opts.first being the first one's number.
 function autoCompile(text,startRow,startCol,opts){
   const acts=[];
@@ -2816,13 +2827,11 @@ function autoCompile(text,startRow,startCol,opts){
   // text goes on in Dvorak until its first umlaut, then stays in German. A
   // character no board of its own carries (a sign of a block no key carries,
   // the Clark Nova board's fractions) is struck where it is, no key lit.
-  const LAY_NOT=new Set(['clarknova','us']);
-  let lay=LAY_NOT.has(layoutId)?null:layoutId;
-  const LAY_TRY=['dvorak',...LAYOUT_ORDER.filter(id=>id!=='dvorak'&&!LAY_NOT.has(id)&&LAYOUTS[id].group!=='drawn')];
+  let lay=TYPIST_NOT.has(layoutId)?null:layoutId;
   function keyFor(ch){
     let k=lay&&LAYOUTS[lay].map[ch];
     if(!k){
-      const id=LAY_TRY.find(id=>LAYOUTS[id].map[ch]);
+      const id=typistBoardFor(ch);
       if(id){acts.push({t:'lay',id:id});lay=id;k=LAYOUTS[id].map[ch];}
     }
     return k||null;
@@ -2977,6 +2986,7 @@ function autoSetRunning(on){
 // stays in for it rather than going out and back in between the two.
 function autoHalt(keepLayout){
   clearTimeout(autoTimer);autoTimer=null;autoThen=null;
+  if(agCtl){const c=agCtl;agCtl=null;c.abort();}
   autoActs=null;autoIdx=0;
   autoSetRunning(false);
   if(!keepLayout)autoRestoreLayout();
@@ -3090,6 +3100,7 @@ function tsPick(v){
 function tsShowTab(name){
   tsPop.querySelectorAll('.ts-tab').forEach(b=>b.classList.toggle('on',b.dataset.tstab===name));
   tsPop.querySelectorAll('.ts-pane').forEach(p=>p.classList.toggle('on',p.dataset.tspane===name));
+  if(name==='turing'&&typistOpen())agCheck();
 }
 document.getElementById('ts-tabs').addEventListener('click',e=>{
   const b=e.target.closest('.ts-tab');if(!b)return;
@@ -3153,6 +3164,7 @@ function openTypist(){
   try{const v=localStorage.getItem(TS_STORE);if(v)tsPick(v);}catch(e){}
   tsSay('');tsGoing=false;
   tsPop.style.display='flex';
+  if(tsPop.querySelector('.ts-pane.on').dataset.tspane==='turing')agCheck();
   const r=tsPop.querySelector('input[name="ts-src"]:checked');if(r)r.focus();
 }
 function closeTypist(){
@@ -3241,13 +3253,18 @@ function typistGo(){
     // onto it, and the cap stops a stray 400 MB file being loaded whole.
     reader.readAsText(file.slice(0,1<<20));
   }else{
+    const agent=AG_ON&&agState==='ready';
+    // The sheets go to the agent as they stand, and it takes them upright only.
+    if(agent&&(landscape||pile.some(s=>s.w>s.h))){
+      tsSay('A sideways sheet cannot be sent: turn the sheets upright first.');return;
+    }
     tsGoing=true;closeTypist();playMarRel();
     // Ticked, the answer starts at the top of a fresh sheet and the sheet in
     // the machine goes on the pile, to come out with it at the pull-out.
     if(document.getElementById('ts-fresh').checked){
       pileSheet();putEmptySheet();setTimeout(playRoll,110);
     }
-    aiMode();
+    if(agent)agTurn();else aiMode();
   }
 }
 
@@ -3275,6 +3292,220 @@ const AI_ANSWER=[
 function opLine(d){return '[HUMAN OPERATOR] * '+aiStamp(d)+'\n\n';}
 function aiMode(){
   autoStart('[OPERATOR\'S ASSISTANT] * '+aiStamp(new Date())+'\n\n'+AI_ANSWER.join('\n')+'\n\n','A.I. mode');
+}
+
+// === A.I. MODE BY AN AGENT: clarknova/1 ===
+// Opened with ?jrock, A.I. mode is answered by an agent on this machine
+// (http://127.0.0.1:47477), by the protocol clarknova/1: the sheets go out, the
+// answer comes back as keystrokes, struck as they arrive. Without ?jrock none
+// of this runs and A.I. mode answers as above. The protocol is described in the
+// README. Kept to this one block, with the address and the version in one
+// place, so later revisions (the operator's keys as they are typed, both sides
+// at once) can sit beside it.
+const AG_ON=new URLSearchParams(location.search).has('jrock');
+const AG_BASE='http://127.0.0.1:47477/clarknova/v1/';
+const AG_PROTOCOL='clarknova/1';
+const AG_MAX_PAGES=64;
+let agState='unknown';     // unknown, checking, ready, busy, none
+let agCtl=null;            // the answer's AbortController, while it is open
+// Whether an agent answers, asked each time the Turing machine tab opens.
+function agCheck(){
+  if(!AG_ON||agState==='checking')return;
+  agState='checking';agShowState();
+  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),3000);
+  fetch(AG_BASE+'status',{cache:'no-store',signal:ctl.signal}).then(r=>r.ok?r.json():null).then(s=>{
+    agState=s&&s.protocol===AG_PROTOCOL?(s.busy?'busy':'ready'):'none';
+  }).catch(()=>{agState='none';}).then(()=>{clearTimeout(timer);agShowState();});
+}
+function agShowState(){
+  const el=document.getElementById('ts-ai-status');
+  if(!AG_ON){el.hidden=true;return;}
+  el.hidden=false;
+  el.textContent={checking:'Looking for the A.I. on this machine\u2026',
+    ready:'A.I. ready on this machine.',busy:'The A.I. on this machine is busy; try again in a moment.',
+    none:'No A.I. on this machine.',unknown:''}[agState]
+    +' Your browser may ask once for permission to reach this machine.';
+}
+// The keyboards a typist could answer on, the one in the machine first: each
+// row's keys as [plain, shifted] in plain text (an Arabic key as its letter,
+// not the shape it strikes), with where the row starts on the pad.
+function agPlain(ch){
+  if(!ch)return '';
+  const i=AR_INFO.get(ch);
+  return i?i.base:ch;
+}
+function agRowOffsets(id){
+  // The pad's own arithmetic (kbMetrics): rows are centred, the block keys
+  // take their share of the row; the offset is where the first character key
+  // stands, in key pitches from the leftmost row's first.
+  const rows=LAYOUTS[id].rows,rowW=700,gap=2,M=KB_SK_MARGIN;
+  const part=i=>{const s=KB_SIDES[i]||[0,0];const w=s.filter(x=>x>0);return{s:s,k:w.length,frac:w.reduce((a,x)=>a+x,0)/14};};
+  let keyW=Infinity;
+  rows.forEach((r,i)=>{const q=part(i);keyW=Math.min(keyW,(rowW*(1-q.frac)-(r.length+q.k-1)*gap-q.k*M/2)/r.length);});
+  const x=rows.map((r,i)=>{
+    const q=part(i),n=r.length;
+    const W=n*keyW+(n+q.k-1)*gap+q.k*M/2+rowW*q.frac;
+    const L=q.s[0]>0?rowW*q.s[0]/14+M/2+gap:0;
+    return (rowW-W)/2+L;
+  });
+  const left=Math.min(...x);
+  return x.map(v=>Math.round((v-left)/(keyW+gap)*100)/100);
+}
+function agLayouts(){
+  const first=autoHome||layoutId;
+  const ids=[first,...LAYOUT_ORDER.filter(id=>id!==first)].filter(id=>LAYOUTS[id]&&LAYOUTS[id].group!=='drawn');
+  return ids.map(id=>{
+    const off=agRowOffsets(id);
+    const L={id:id,name:LAYOUTS[id].name,rows:LAYOUTS[id].rows.map((r,i)=>({offset:off[i],keys:r.map(k=>[agPlain(k.l),agPlain(k.u)])}))};
+    if(LAYOUTS[id].rtl)L.rtl=true;
+    return L;
+  });
+}
+// The conversation so far, as the sheets themselves: the pile in the order it
+// was laid, then the sheet in the machine.
+function agBlobURL(b){
+  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b);});
+}
+function agPages(){
+  return Promise.all(pile.map(s=>s.ready)).then(()=>Promise.all(pile.filter(s=>s.blob).map(s=>agBlobURL(s.blob))))
+    .then(urls=>urls.concat([canvas.toDataURL('image/png')]).slice(-AG_MAX_PAGES));
+}
+// A turn: the assistant's heading, typed by the typist, then the sheets out
+// and the answer in.
+function agTurn(){
+  autoStart('[OPERATOR\'S ASSISTANT] * '+aiStamp(new Date())+'\n\n','A.I. mode');
+  autoThen=agAsk;
+}
+function agFail(message){
+  autoHalt();
+  openTypist();tsPick('ai');tsSay(message);
+}
+function agAsk(){
+  autoName='the answer';
+  autoSetRunning(true);
+  sheetMsg('Waiting for the answer \u2014 press any key to stop');
+  const ctl=new AbortController();agCtl=ctl;
+  agPages().then(pages=>{
+    if(agCtl!==ctl)return null;
+    return fetch(AG_BASE+'answer',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({layouts:agLayouts(),pages:pages}),signal:ctl.signal,cache:'no-store'});
+  }).then(r=>{
+    if(!r||agCtl!==ctl)return;
+    if(r.status!==200){
+      return r.json().catch(()=>({})).then(j=>{if(agCtl===ctl)agFail((j&&j.message)||'No answer this time.');});
+    }
+    const want=r.headers.get('X-Clark-Nova-Layout');
+    agStart(want);
+    const n=r.headers.get('X-Clark-Nova-Keystrokes');
+    sheetMsg('Typing the answer'+(n?' \u2014 '+n+' keystrokes':'')+' \u2014 press any key to stop');
+    const reader=r.body.getReader(),dec=new TextDecoder('utf-8');
+    const pump=()=>reader.read().then(({done,value})=>{
+      if(agCtl!==ctl)return;
+      if(done){
+        for(const ch of dec.decode())agFeed(ch);
+        agEnd();return;
+      }
+      for(const ch of dec.decode(value,{stream:true}))agFeed(ch);
+      return pump();
+    });
+    return pump();
+  }).catch(()=>{
+    if(agCtl===ctl)agFail('No answer this time.');
+  });
+}
+// Striking the stream. Each key as it arrives, through the typist's own path:
+// the board that carries it put in (the layout the agent names to begin with),
+// the margin released at the stop and the carriage run on to its end, a fresh
+// sheet at the bottom margin, the carriage turned for a right-to-left line at
+// its first letter, a mark struck over its letter. Two scripts need the key
+// after: an Arabic letter's shape depends on whether the next one joins it, and
+// the Devanagari short i, which follows its consonant in the text, stands
+// before it on the page. Only those letters wait for the next key.
+let agPend=null,agMarks=[],agFresh=true;
+const AG_DEVA_CONS=/[\u0915-\u0939\u0958-\u095F]/;
+function agStart(want){
+  agPend=null;agMarks=[];agFresh=true;
+  if(want&&LAYOUTS[want]&&LAYOUTS[want].group!=='drawn'){
+    const id=TYPIST_NOT.has(want)?'dvorak':want;
+    if(id!==layoutId){if(!autoHome)autoHome=layoutId;setLayout(id,true);}
+  }
+}
+function agBoard(ch){
+  let k=!TYPIST_NOT.has(layoutId)&&LAYOUTS[layoutId].map[ch];
+  if(!k){
+    const id=typistBoardFor(ch);
+    if(id){if(!autoHome)autoHome=layoutId;setLayout(id,true);k=LAYOUTS[id].map[ch];}
+  }
+  return k||null;
+}
+function agStrike(ch){
+  if(cursorCol>RIGHT_MARGIN&&!marginReleased){doMarRel();autoFlash('MarRel',false);}
+  const k=agBoard(ch);
+  typeCharacter(ch);
+  if(k)autoFlash(k.c,k.s);
+}
+function agMark(ch){doBackspace();agStrike(ch);}
+function agCR(){
+  if(Math.floor(cursorRow)+1>ROWS-TOP_CELLS){
+    pileSheet();putEmptySheet();
+    playMarRel();setTimeout(playRoll,110);
+  }else{doCR();autoFlash('Enter',false);}
+  agFresh=true;
+}
+function agKey(ch){
+  if(ch==='\b'){doBackspace();autoFlash('Backspace',false);}
+  else if(ch==='\r')agCR();
+  else if(ch==='\n'){}
+  else if(ch===' '){
+    if(cursorCol>RIGHT_MARGIN&&!marginReleased)doMarRel();
+    doSpace();autoFlash('Space',false);
+  }
+  else if(MARK_RE.test(ch))agMark(ch);
+  else agStrike(ch);
+}
+// The letter held back, struck now that the key after it is known.
+function agFlush(next){
+  const p=agPend;agPend=null;
+  if(p.kind==='ar'){
+    const f=AR_PF[p.ch];
+    const fwd=!!(f[2]&&next&&AR_PF[next]&&AR_PF[next][1]);
+    agStrike(fwd?f[2]:f[0]);
+  }else agStrike(p.ch);
+  const m=agMarks;agMarks=[];
+  m.forEach(agMark);
+}
+function agFeed(ch){
+  // A line runs right to left when its first letter is Hebrew or Arabic: the
+  // carriage is turned for it as that letter arrives, before anything of the
+  // line is struck (a letter held back included).
+  if(agFresh&&/\p{L}/u.test(ch)){
+    agFresh=false;
+    const rtl=RTL_RE.test(ch);
+    if(rtl!==carriageRTL)setCarriageDir(rtl);
+  }
+  if(agPend){
+    if(MARK_RE.test(ch)&&ch!=='\u093F'){agMarks.push(ch);return;}
+    if(agPend.kind==='ar'&&agPend.ch==='\u0644'&&!agMarks.length&&AR_PF['\u0644'+ch]){
+      agPend=null;agStrike(AR_PF['\u0644'+ch][0]);return;
+    }
+    if(agPend.kind==='deva'&&ch==='\u093F'){
+      const p=agPend;agPend=null;
+      agStrike(ch);agStrike(p.ch);
+      const m=agMarks;agMarks=[];m.forEach(agMark);
+      return;
+    }
+    agFlush(ch);
+  }
+  if(AR_PF[ch]&&ch.length===1){agPend={kind:'ar',ch:ch};return;}
+  if(AG_DEVA_CONS.test(ch)){agPend={kind:'deva',ch:ch};return;}
+  agKey(ch);
+}
+// The stream is over: what is held back, then the turn's closing empty line.
+function agEnd(){
+  if(agPend)agFlush(null);
+  agCR();agCR();
+  agCtl=null;
+  autoDone();
 }
 
 // === KEYBOARD LAYOUT ===
