@@ -325,7 +325,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-sec"><b>Margins:</b> The top one shows in where the carriage starts. The bottom one is the faint credit at the foot of the sheet &mdash; printed on the paper, not typed, and marking about where the type should stop. The machine itself prints nothing on a page but the type and its own watermark, which is a shade off white and meant not to be seen.</div>
 </div>
 <div class="help-pane" data-pane="typist">
-<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a text out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so it comes off the platen as real typescript. Press it and say what to type: a test page or a piece of old writing from the shelf (a test page for every layout, the one in the machine first), a <i>.txt</i> file and which of its lines (with <b>Line numbers</b> ticked, each line's number in the file goes in the left margin, flush against it, typed as a typist would: back a space for each digit and one more, the number, a space), your own words as the operator (typed under <i>[HUMAN OPERATOR]</i> and the time), or A.I. mode, where the operator's assistant answers under its own name. Then <b>Type now</b>. It types on the layout the text is written for &mdash; Greek on the Greek keys, Arabic on the Arabic, English on Dvorak, its fastest board &mdash; putting that layout in for the run, so you see the keys it strikes, and yours back when it is done or you stop it.<span class="help-blk"><button class="help-act" id="open-typist">&#9654; Open the typist</button></span>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop, the typist presses margin release and types on to the end of the carriage, and the last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom margin it puts the sheet on the pile and carries on on a fresh one; pull out to get them all.</div>
+<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a text out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so it comes off the platen as real typescript. Press it and say what to type: a test page or a piece of old writing from the shelf (a test page for every layout, the one in the machine first), a <i>.txt</i> file and which of its lines (with <b>Line numbers</b> ticked, each line's number in the file goes in the left margin, flush against it, typed as a typist would: back a space for each digit and one more, the number, a space), Operator mode, your own words under <i>[HUMAN OPERATOR]</i> and the time, or A.I. mode, where the operator's assistant answers under <i>[OPERATOR'S ASSISTANT]</i>. Then <b>Type now</b>. It types on the layout the text is written for &mdash; Greek on the Greek keys, Arabic on the Arabic, English on Dvorak, its fastest board &mdash; putting that layout in for the run, so you see the keys it strikes, and yours back when it is done or you stop it.<span class="help-blk"><button class="help-act" id="open-typist">&#9654; Open the typist</button></span>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop, the typist presses margin release and types on to the end of the carriage, and the last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom margin it puts the sheet on the pile and carries on on a fresh one; pull out to get them all.</div>
 </div>
 <div class="help-foot">
 <a class="help-donate" href="https://github.com/sponsors/ivan-khvostishkov" target="_blank" rel="noopener"><span class="hd-heart">&hearts;</span> Donate</a>
@@ -343,11 +343,11 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="ts-opt" data-src="file"><label><input type="radio" name="ts-src" value="file"> From a file</label>
 <div class="ts-row"><button type="button" class="ts-btn" id="ts-choose">Choose a .txt file&hellip;</button><span class="ts-file" id="ts-fname">none chosen</span></div>
 <div class="ts-row"><label>From line <input class="ts-in ts-num" id="ts-start" type="number" min="1" value="1" inputmode="numeric"></label><label>lines <input class="ts-in ts-num" id="ts-count" type="number" min="1" value="44" inputmode="numeric"></label><label><input type="checkbox" id="ts-numbers"> Line numbers</label></div></div>
-<div class="ts-opt" data-src="text"><label><input type="radio" name="ts-src" value="text"> As the operator</label>
+<div class="ts-opt" data-src="text"><label><input type="radio" name="ts-src" value="text"> Operator mode</label>
 <textarea class="ts-in" id="ts-text" spellcheck="false" placeholder="Type or paste what you have to say" aria-label="Text to type"></textarea>
 <div class="ts-note">Typed under [HUMAN OPERATOR] and the time you press Type now.</div></div>
 <div class="ts-opt" data-src="ai"><label><input type="radio" name="ts-src" value="ai"> A.I. mode</label>
-<div class="ts-note">Typed under [OPERATOR'S ASSISTANT] and the time it starts to answer, then your next turn under [HUMAN OPERATOR].</div></div>
+<div class="ts-note">Typed under [OPERATOR'S ASSISTANT] and the time it starts to answer.</div></div>
 <div class="ts-foot"><button type="submit" class="ts-go" id="ts-go">Type now</button><span id="ts-msg" role="status"></span></div>
 </form>
 </div>
@@ -3255,13 +3255,12 @@ const AI_ANSWER=[
   'and contact clarknova@nosocial.net to turn it on.'];
 // A speaker's heading: the name, the time, and an empty line under it. Each
 // turn of the exchange ends with an empty line too, so the next one starts a
-// line below it. The first starts wherever the operator has put the carriage.
+// line below it, wherever the operator has put the carriage. The two speakers
+// are the two modes: Operator mode types the operator's turn, A.I. mode the
+// assistant's.
 function opLine(d){return '[HUMAN OPERATOR] * '+aiStamp(d)+'\n\n';}
 function aiMode(){
-  const answer='[OPERATOR\'S ASSISTANT] * '+aiStamp(new Date())+'\n\n'+AI_ANSWER.join('\n')+'\n\n';
-  // The operator's line is stamped when the carriage gets to it, not now.
-  autoStart(answer,'A.I. mode');
-  autoThen=()=>autoStart(opLine(new Date()),'A.I. mode');
+  autoStart('[OPERATOR\'S ASSISTANT] * '+aiStamp(new Date())+'\n\n'+AI_ANSWER.join('\n')+'\n\n','A.I. mode');
 }
 
 // === KEYBOARD LAYOUT ===

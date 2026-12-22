@@ -183,15 +183,15 @@ from, then **Type now**:
    typist backs a space for each digit and one more, types the number and a
    space, and is back where the line starts — from line 142, `142 ` sits just
    left of the margin.
-3. **As the operator** — your own words, typed or pasted into the dialog, under
+3. **Operator mode** — your own words, typed or pasted into the dialog, under
    `[HUMAN OPERATOR] * Tue, 22 Dec 2026, 07:22` (the time you press Type now)
    and an empty line.
 4. **A.I. mode** — the operator's assistant answers under
-   `[OPERATOR'S ASSISTANT]` and the time, then the typist heads the next turn
-   `[HUMAN OPERATOR]`, stamped with the time the carriage reaches it, for you to
-   answer under. For now the answer says what can be said about A.I. mode today.
+   `[OPERATOR'S ASSISTANT]` and the time it starts. For now the answer says what
+   can be said about A.I. mode today.
 
-The exchange starts wherever you have put the carriage. Every turn of it ends
+Operator mode and A.I. mode are the two sides of an exchange, one turn each. A
+turn starts wherever you have put the carriage. Every turn of it ends
 with an empty line, and the carriage waits on the line below.
 
 Esc closes the dialog; Enter types now (Ctrl+Enter from inside the text).
