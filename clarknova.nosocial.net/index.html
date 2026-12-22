@@ -39,11 +39,14 @@ cursor:pointer;text-decoration:underline;-webkit-tap-highlight-color:transparent
 #app-version{color:#777;font-size:9px;margin-top:6px}
 /* Tabs. The dialog had grown past a phone screen as one scroll, so it is split
    three ways: how to type, how aiming works, how paper gets in and out. */
-#help-tabs{display:flex;gap:4px;margin-bottom:10px}
-.help-tab{flex:1;min-width:0;background:#333;color:#aaa;border:1px solid #484848;
+#help-tabs,#ts-tabs{display:flex;gap:4px;margin-bottom:10px}
+.help-tab,.ts-tab{flex:1;min-width:0;background:#333;color:#aaa;border:1px solid #484848;
 border-radius:5px;padding:5px 4px;font:inherit;font-size:10px;cursor:pointer;
 -webkit-tap-highlight-color:transparent}
-.help-tab.on{background:#4a4a4a;color:#eee;border-color:#6a6a6a}
+.help-tab.on,.ts-tab.on{background:#4a4a4a;color:#eee;border-color:#6a6a6a}
+.ts-pane{display:none}
+.ts-pane.on{display:block}
+.ts-pane>.ts-opt:first-child{border-top:none}
 .help-pane{display:none}
 .help-pane.on{display:block}
 /* The rule above a block and the emphasis inside it were repeated inline on every
@@ -72,12 +75,6 @@ padding:4px 8px;font:inherit;font-size:10px;cursor:pointer;-webkit-tap-highlight
 .ts-opt input[type=radio]{margin:0;accent-color:#5ab4ac}
 .ts-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 0 20px}
 .ts-note{color:#888;font-size:9px;margin:4px 0 0 20px}
-/* A heading over options that belong together. */
-.ts-grp{border-top:1px solid #444;padding-top:8px;color:#d8c89c;font-family:'EB Garamond',Georgia,serif;
-font-style:italic;font-weight:700;font-size:13px}
-.ts-grp small{display:block;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-font-style:normal;font-weight:400;font-size:9px;color:#888;margin-top:1px}
-.ts-grp+.ts-opt{border-top:none}
 .ts-in{background:#1e1e1e;color:#ddd;border:1px solid #555;border-radius:4px;
 font:inherit;font-size:12px;padding:4px 6px;min-width:0}
 select.ts-in{flex:1}
@@ -338,17 +335,22 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <form class="help-box" id="typist-form" autocomplete="off">
 <button type="button" class="help-x" id="ts-x" title="Close">&#x2715;</button>
 <div class="help-head"><div class="help-title">The typist</div><div class="help-sub">What shall it type?</div></div>
+<div id="ts-tabs" role="tablist"><button type="button" class="ts-tab on" data-tstab="texts" role="tab">Texts</button><button type="button" class="ts-tab" data-tstab="turing" role="tab">Turing machine</button></div>
+<div class="ts-pane on" data-tspane="texts">
 <div class="ts-opt" data-src="shelf"><label><input type="radio" name="ts-src" value="shelf" checked> From the shelf</label>
 <div class="ts-row"><select class="ts-in" id="ts-shelf" aria-label="Test page or sample"></select><a class="ts-btn" id="ts-dl" href="paper/test-page.txt" download>Download</a></div></div>
 <div class="ts-opt" data-src="file"><label><input type="radio" name="ts-src" value="file"> From a file</label>
 <div class="ts-row"><button type="button" class="ts-btn" id="ts-choose">Choose a .txt file&hellip;</button><span class="ts-file" id="ts-fname">none chosen</span></div>
 <div class="ts-row"><label>From line <input class="ts-in ts-num" id="ts-start" type="number" min="1" value="1" inputmode="numeric"></label><label>lines <input class="ts-in ts-num" id="ts-count" type="number" min="1" value="44" inputmode="numeric"></label><label><input type="checkbox" id="ts-numbers"> Line numbers</label></div></div>
-<div class="ts-grp">Turing machine<small>In honour of Alan Turing: an exchange on paper, one turn at a time.</small></div>
+</div>
+<div class="ts-pane" data-tspane="turing">
+<div class="ts-note" style="margin:0 0 4px">In honour of Alan Turing: an exchange on paper, one turn at a time.</div>
 <div class="ts-opt" data-src="text"><label><input type="radio" name="ts-src" value="text"> Operator mode</label>
 <textarea class="ts-in" id="ts-text" spellcheck="false" placeholder="Type or paste what you have to say" aria-label="Text to type"></textarea>
 <div class="ts-note">Typed under [HUMAN OPERATOR] and the time you press Type now.</div></div>
 <div class="ts-opt" data-src="ai"><label><input type="radio" name="ts-src" value="ai"> A.I. mode</label>
 <div class="ts-note">Typed under [OPERATOR'S ASSISTANT] and the time it starts to answer.</div></div>
+</div>
 <div class="ts-foot"><button type="submit" class="ts-go" id="ts-go">Type now</button><span id="ts-msg" role="status"></span></div>
 </form>
 </div>
@@ -3092,7 +3094,26 @@ let tsGoing=false;
 function typistOpen(){return tsPop.style.display!=='none';}
 function tsSay(s){document.getElementById('ts-msg').textContent=s||'';}
 function tsSrc(){const r=tsPop.querySelector('input[name="ts-src"]:checked');return r?r.value:'shelf';}
-function tsPick(v){const r=tsPop.querySelector('input[name="ts-src"][value="'+v+'"]');if(r)r.checked=true;}
+function tsPick(v){
+  const r=tsPop.querySelector('input[name="ts-src"][value="'+v+'"]');
+  if(!r)return;
+  r.checked=true;
+  const pane=r.closest('.ts-pane');if(pane)tsShowTab(pane.dataset.tspane);
+}
+// Two tabs: texts to type (the shelf, a file) and the Turing machine (the two
+// turns of an exchange). A tab shows what Type now will type: opening one picks
+// its first option unless one of its own is picked already.
+function tsShowTab(name){
+  tsPop.querySelectorAll('.ts-tab').forEach(b=>b.classList.toggle('on',b.dataset.tstab===name));
+  tsPop.querySelectorAll('.ts-pane').forEach(p=>p.classList.toggle('on',p.dataset.tspane===name));
+}
+document.getElementById('ts-tabs').addEventListener('click',e=>{
+  const b=e.target.closest('.ts-tab');if(!b)return;
+  const pane=tsPop.querySelector('.ts-pane[data-tspane="'+b.dataset.tstab+'"]');
+  const cur=tsPop.querySelector('input[name="ts-src"]:checked');
+  if(!cur||!pane.contains(cur))tsPick(pane.querySelector('input[name="ts-src"]').value);
+  else tsShowTab(b.dataset.tstab);
+});
 // Real writing in the old scripts, shipped as text files beside the test pages.
 // What each one is, in English, is in a note beside it in the repository.
 const SAMPLES=[
