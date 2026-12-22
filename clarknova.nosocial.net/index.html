@@ -109,8 +109,9 @@ padding:8px 0;color:#eee;cursor:pointer}
 .fd-ways{display:flex;gap:8px;border-top:1px solid #444;padding-top:10px}
 .fd-ways .ts-go{flex:1;padding:9px 8px}
 /* How many sheets the pull-out lever will deliver: the pile and the sheet in
-   the machine. Shown only while there is a pile. */
-#pile-badge{position:absolute;top:-7px;right:calc(50% - 19px);min-width:16px;height:16px;
+   the machine. Shown only while there is a pile, centred over the lever inside
+   the roll bar, which is too narrow to hang it off a corner. */
+#pile-badge{position:absolute;top:-20px;left:50%;transform:translateX(-50%);min-width:16px;height:16px;
 padding:0 4px;box-sizing:border-box;border-radius:8px;background:#5ab4ac;color:#11302d;
 font:700 10px/16px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;
 pointer-events:none;display:none}
