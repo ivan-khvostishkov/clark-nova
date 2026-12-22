@@ -120,6 +120,31 @@ print, post.
 - **Real typewriter samples** for the strike, space, backspace, carriage return,
   bell, shift and roller — nine recordings, not synthesised clicks.
 
+### Keyboards as XKB files
+
+Clark Nova keeps its keyboards in a simple form of its own — four rows of
+character keys, two levels each — and speaks **XKB**, the keyboard format of Linux
+(the symbols files of `/usr/share/X11/xkb/symbols`, keys named by their place on
+the ISO/IEC 9995 grid), as the way in and out:
+
+- **Load your own layout** on the Layout tab: *Load an XKB file…* takes an XKB
+  symbols file — one of the system's own, or one you wrote. A file of many variants
+  offers them to pick from, the default one first; `include`s of other blocks in
+  the same file are followed, the way the system's files are built. Keysym names
+  (`Cyrillic_shorti`), `U0439` and Latin-1 names are all read. Loaded layouts sit in
+  the picker under *Your own*, can be removed with ✕, and are kept for the next
+  visit. An Arabic letter is struck in its joining shape, as on the built-in
+  Arabic layout.
+- **What is left out is left out on purpose.** Clark Nova takes from a file what
+  its own keys carry: levels 1 and 2 of the four rows. A third and fourth level
+  (AltGr), dead keys, key actions, modifier maps and `include`s of other files are
+  dropped. It is a typewriter, not an operating system.
+- **Download this layout as XKB** writes the layout in the machine as one
+  `xkb_symbols` block, every key written out: letters and digits as themselves,
+  ASCII punctuation by its keysym name, everything else as `U` and the code point,
+  an Arabic key as its letter. These are the files sent to an A.I. agent (see
+  below). `xkbcomp` compiles them.
+
 ### The page
 
 - **2480 × 3508 px — A4 at 300 dpi**, as a grid of exactly 80 columns × 48 rows
@@ -213,11 +238,12 @@ mode gives its usual answer.
   A.I. is ready on this machine. Chrome and Edge ask once for permission to reach
   this machine (Local Network Access); allow it. With no agent, A.I. mode gives its
   usual answer.
-- **A turn.** Type now types `[OPERATOR'S ASSISTANT]` and the time, then sends the
-  sheets as they stand — the pile in the order it was laid, the sheet in the
-  machine last, as 2480 × 3508 PNGs (at most 64) — with every Unicode keyboard of
-  the machine, the one in the machine first. The sheets must be upright: a
-  sideways one is refused in the dialog.
+- **A turn.** Type now types `[OPERATOR'S ASSISTANT]` and the time, then sends,
+  as `multipart/form-data`, every Unicode keyboard of the machine as an **XKB
+  symbols file** (one `xkb_symbols` block per layout, written out in full, the one
+  in the machine first), then the sheets as they stand — the pile in the order it
+  was laid, the sheet in the machine last, as 2480 × 3508 PNGs (at most 64). The
+  sheets must be upright: a sideways one is refused in the dialog.
 - **The answer** comes back as keystrokes, struck as they arrive with no delay of
   the machine's own: Backspace, carriage return, corrections overstruck as on
   paper. It goes through the typist's own path: the board that carries each key

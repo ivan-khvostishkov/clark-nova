@@ -2,7 +2,7 @@
 // the cache name suffix, so changing it is what makes clients drop the old
 // bundle. The build workflow and the About dialog both read it back from here,
 // so it must stay a plain quoted literal on one line.
-const VERSION = '610';
+const VERSION = '611';
 const CACHE_PREFIX = 'clark-nova-v';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const ASSETS = [
@@ -12,6 +12,8 @@ const ASSETS = [
   // The blank sheet. Precached rather than fetched on demand: it is the paper
   // the machine starts with, and without it the first sheet comes up bare.
   '/paper/blank-portrait.png',
+  // Keysym names, for reading a keyboard layout loaded from an XKB file.
+  '/xkb/keysyms.txt',
   // The test page, so the robot has something to type when offline. Keep
   // apostrophes out of the comments in here: the build reads this list with a
   // regex that takes the first quote it finds on a line as a path.

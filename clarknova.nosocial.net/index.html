@@ -66,6 +66,9 @@ text-decoration:none}
 padding:4px 8px;font:inherit;font-size:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .layout-opt.on{background:#2f4f4c;color:#e6f4f2;border-color:#5ab4ac}
 .layout-grp{flex-basis:100%;color:#888;font-size:9px;margin-top:4px}
+.layout-del{background:none;border:none;color:#888;font:inherit;font-size:10px;cursor:pointer;
+padding:0 4px 0 0;margin-left:-3px}
+#xkb-variants select{margin:4px 6px 0 0}
 /* Where the keyboard is in the dialog. */
 .help-box :focus-visible{outline:2px solid #5ab4ac;outline-offset:1px}
 /* The typist's dialog: four places a text can come from, one of them chosen,
@@ -305,7 +308,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <button class="help-tab on" data-tab="layout" role="tab">Layout</button><button class="help-tab" data-tab="typing" role="tab">Typing</button><button class="help-tab" data-tab="aim" role="tab">Aim</button><button class="help-tab" data-tab="paper" role="tab">Paper</button><button class="help-tab" data-tab="typist" role="tab">Typist</button>
 </div>
 <div class="help-pane on" data-pane="layout">
-<div class="help-sec"><b>Layout:</b> pick the keyboard the machine carries.<span class="help-blk" id="layout-pick"></span></div>
+<div class="help-sec"><b>Layout:</b> pick the keyboard the machine carries.<span class="help-blk" id="layout-pick"></span><span class="help-blk"><b>Your own layout:</b> load one from an XKB symbols file, the keyboard format of Linux (<i>/usr/share/X11/xkb/symbols</i>) &mdash; <button class="help-act" id="xkb-load">Load an XKB file&hellip;</button> &middot; <a class="help-link" id="xkb-dl" href="#" download>Download this layout as XKB</a><span id="xkb-variants"></span><span id="xkb-msg" style="display:block"></span>Clark Nova takes from the file what its own keys can carry: two levels on the four rows of character keys. The rest (AltGr levels, dead keys, other files it includes) is left out.</span><input type="file" id="xkb-input" style="display:none"></div>
 <div class="help-sec"><b>Keyboard:</b> Each layout puts its own characters on the keys &mdash; on screen and on your physical keyboard alike, by key position, whatever your system layout is &mdash; and the typist strikes whatever any of them has (see below). The sheet stays in the platen when you swap, so one page can carry more than one script.<span class="help-blk"><b>Greek, Hebrew, Arabic, Georgian:</b> the four old alphabets still written today, on the keys of their own typewriters. Hebrew and Arabic machines run right to left: the carriage starts at the right margin and the bell rings near the left. An Arabic key strikes its letter's joining shape, and on shift its ending shape; the machine joins it to the letter before when that one reaches forward. Greek accents and Hebrew vowel points are marks: BS, then the mark, as on the old machines. The typist turns the carriage round for each line by its first letter, and strikes a number in a Hebrew or Arabic line from its last digit, as a typist did.</span><span class="help-blk"><b>One hand:</b> Dvorak left hand and Dvorak right hand pull the whole alphabet over to one side of the board, the commonest letters onto that hand's home row &mdash; on a phone, all of it within reach of the thumb of the hand that holds it.</span><span class="help-blk"><b>Before 1917:</b> Russian (&#1049;&#1030;&#1059;&#1050;&#1045;&#1053;) is the pre-reform typewriter &mdash; &#1030; where &#1062; is now, &#1062; and &#1069; up in the digit row, &#1122; beside &#1063;. It has no 1, 3 or 0: strike &#1030;, &#1047; and &#1054;, as typists did, and the typist does it for you.</span><span class="help-blk"><b>Ancient scripts:</b> Sanskrit in Devanagari, Cuneiform, Egyptian Hieroglyphs, Linear A and Linear B &mdash; each with its own face, and every sign of its Unicode block can come off the platen from a file even where no key carries it. A Devanagari vowel sign strikes and moves on like any key: to set one over its letter, press BS first &mdash; the typist does the same.</span><span class="help-blk"><b>Beyond Unicode:</b> Quenya in the tengwar, the script of the Voynich manuscript, and a script in the manner of the Codex Seraphinianus. Unicode has no characters for them, so no text file can hold them and the typist can never type them &mdash; only your hands can. The slugs are drawn by the machine itself, stroke by stroke.</span></div>
 </div>
 <div class="help-pane" data-pane="typing">
@@ -981,11 +984,11 @@ const LAYOUTS={
 };
 const LAYOUT_ORDER=['clarknova','us','dvorak','dvorak_l','dvorak_r','de','ru','ru_old','el','he','ar','ka',
   'sanskrit','cuneiform','egyptian','linear_a','linear_b','quenya','voynich','seraph'];
-const LAYOUT_GROUPS=[['type','Typewriters'],['uni','Ancient scripts \u2014 the typist reads these from a file'],
+const LAYOUT_GROUPS=[['custom','Your own \u2014 loaded from XKB files'],['type','Typewriters'],['uni','Ancient scripts \u2014 the typist reads these from a file'],
   ['drawn','Beyond Unicode \u2014 by hand only, no file can hold them']];
 // Every layout's character -> key map, for the typist to borrow from.
-LAYOUT_ORDER.forEach(id=>{
-  const L=LAYOUTS[id];L.map={};
+function layoutMap(L){
+  L.map={};
   L.rows.forEach(r=>r.forEach(k=>{
     if(k.l&&!(k.l in L.map))L.map[k.l]={c:k.c,s:false};
     if(k.u&&!(k.u in L.map))L.map[k.u]={c:k.c,s:true};
@@ -997,7 +1000,26 @@ LAYOUT_ORDER.forEach(id=>{
     const sib=AR_PF[i.base][i.form===2?3:i.form===0?1:-1];
     if(sib&&!(sib in L.map))L.map[sib]=L.map[ch];
   });
-});
+}
+LAYOUT_ORDER.forEach(id=>layoutMap(LAYOUTS[id]));
+// Layouts of the operator's own, loaded from XKB symbols files (see XKB below)
+// and kept for the next visit in Clark Nova's own form. They go in before the
+// scripts beyond Unicode, among the ones the typist can work.
+const CUSTOM_STORE='clarknova.custom';
+function addCustomLayout(L){
+  L.group='custom';L.test=null;
+  layoutMap(L);
+  LAYOUTS[L.id]=L;
+  if(!LAYOUT_ORDER.includes(L.id))LAYOUT_ORDER.splice(LAYOUT_ORDER.indexOf('quenya'),0,L.id);
+}
+function saveCustomLayouts(){
+  const keep=LAYOUT_ORDER.filter(id=>LAYOUTS[id].group==='custom')
+    .map(id=>{const L=LAYOUTS[id];return{id:L.id,name:L.name,rtl:!!L.rtl,rows:L.rows};});
+  try{localStorage.setItem(CUSTOM_STORE,JSON.stringify(keep));}catch(e){}
+}
+try{(JSON.parse(localStorage.getItem(CUSTOM_STORE)||'[]')||[]).forEach(L=>{
+  if(L&&L.id&&Array.isArray(L.rows))addCustomLayout(L);
+});}catch(e){}
 const LAYOUT_STORE='clarknova.layout';
 let layoutId='clarknova';
 try{const v=localStorage.getItem(LAYOUT_STORE);if(v&&LAYOUTS[v])layoutId=v;}catch(e){}
@@ -3296,8 +3318,9 @@ function aiMode(){
 
 // === A.I. MODE BY AN AGENT: clarknova/1 ===
 // Opened with ?jrock, A.I. mode is answered by an agent on this machine
-// (http://127.0.0.1:47477), by the protocol clarknova/1: the sheets go out, the
-// answer comes back as keystrokes, struck as they arrive. Without ?jrock none
+// (http://127.0.0.1:47477), by the protocol clarknova/1: the keyboards go out as
+// XKB symbols files and the sheets as PNGs, the answer comes back as
+// keystrokes, struck as they arrive. Without ?jrock none
 // of this runs and A.I. mode answers as above. The protocol is described in the
 // README. Kept to this one block, with the address and the version in one
 // place, so later revisions (the operator's keys as they are typed, both sides
@@ -3326,49 +3349,23 @@ function agShowState(){
     none:'No A.I. on this machine.',unknown:''}[agState]
     +' Your browser may ask once for permission to reach this machine.';
 }
-// The keyboards a typist could answer on, the one in the machine first: each
-// row's keys as [plain, shifted] in plain text (an Arabic key as its letter,
-// not the shape it strikes), with where the row starts on the pad.
-function agPlain(ch){
-  if(!ch)return '';
-  const i=AR_INFO.get(ch);
-  return i?i.base:ch;
-}
-function agRowOffsets(id){
-  // The pad's own arithmetic (kbMetrics): rows are centred, the block keys
-  // take their share of the row; the offset is where the first character key
-  // stands, in key pitches from the leftmost row's first.
-  const rows=LAYOUTS[id].rows,rowW=700,gap=2,M=KB_SK_MARGIN;
-  const part=i=>{const s=KB_SIDES[i]||[0,0];const w=s.filter(x=>x>0);return{s:s,k:w.length,frac:w.reduce((a,x)=>a+x,0)/14};};
-  let keyW=Infinity;
-  rows.forEach((r,i)=>{const q=part(i);keyW=Math.min(keyW,(rowW*(1-q.frac)-(r.length+q.k-1)*gap-q.k*M/2)/r.length);});
-  const x=rows.map((r,i)=>{
-    const q=part(i),n=r.length;
-    const W=n*keyW+(n+q.k-1)*gap+q.k*M/2+rowW*q.frac;
-    const L=q.s[0]>0?rowW*q.s[0]/14+M/2+gap:0;
-    return (rowW-W)/2+L;
-  });
-  const left=Math.min(...x);
-  return x.map(v=>Math.round((v-left)/(keyW+gap)*100)/100);
-}
-function agLayouts(){
+// The keyboards a typist could answer on, as XKB symbols files, one per
+// layout, the one in the machine first; no scripts beyond Unicode.
+function agLayoutIds(){
   const first=autoHome||layoutId;
-  const ids=[first,...LAYOUT_ORDER.filter(id=>id!==first)].filter(id=>LAYOUTS[id]&&LAYOUTS[id].group!=='drawn');
-  return ids.map(id=>{
-    const off=agRowOffsets(id);
-    const L={id:id,name:LAYOUTS[id].name,rows:LAYOUTS[id].rows.map((r,i)=>({offset:off[i],keys:r.map(k=>[agPlain(k.l),agPlain(k.u)])}))};
-    if(LAYOUTS[id].rtl)L.rtl=true;
-    return L;
-  });
+  return[first,...LAYOUT_ORDER.filter(id=>id!==first)].filter(id=>LAYOUTS[id]&&LAYOUTS[id].group!=='drawn');
 }
 // The conversation so far, as the sheets themselves: the pile in the order it
-// was laid, then the sheet in the machine.
-function agBlobURL(b){
-  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b);});
-}
+// was laid, then the sheet in the machine, as PNG files.
 function agPages(){
-  return Promise.all(pile.map(s=>s.ready)).then(()=>Promise.all(pile.filter(s=>s.blob).map(s=>agBlobURL(s.blob))))
-    .then(urls=>urls.concat([canvas.toDataURL('image/png')]).slice(-AG_MAX_PAGES));
+  return Promise.all(pile.map(s=>s.ready)).then(()=>sheetPNG(canvas)).then(cur=>
+    pile.filter(s=>s.blob).map(s=>s.blob).concat(cur?[cur]:[]).slice(-AG_MAX_PAGES));
+}
+function agForm(pages){
+  const form=new FormData();
+  agLayoutIds().forEach(id=>form.append('keyboard',new Blob([xkbWrite(id)],{type:'text/plain'}),id+'.xkb'));
+  pages.forEach(b=>form.append('page',b,'page.png'));
+  return form;
 }
 // A turn: the assistant's heading, typed by the typist, then the sheets out
 // and the answer in.
@@ -3387,14 +3384,13 @@ function agAsk(){
   const ctl=new AbortController();agCtl=ctl;
   agPages().then(pages=>{
     if(agCtl!==ctl)return null;
-    return fetch(AG_BASE+'answer',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({layouts:agLayouts(),pages:pages}),signal:ctl.signal,cache:'no-store'});
+    return fetch(AG_BASE+'answer',{method:'POST',body:agForm(pages),signal:ctl.signal,cache:'no-store'});
   }).then(r=>{
     if(!r||agCtl!==ctl)return;
     if(r.status!==200){
       return r.json().catch(()=>({})).then(j=>{if(agCtl===ctl)agFail((j&&j.message)||'No answer this time.');});
     }
-    const want=r.headers.get('X-Clark-Nova-Layout');
+    const want=r.headers.get('X-Clark-Nova-Group');
     agStart(want);
     const n=r.headers.get('X-Clark-Nova-Keystrokes');
     sheetMsg('Typing the answer'+(n?' \u2014 '+n+' keystrokes':'')+' \u2014 press any key to stop');
@@ -3414,7 +3410,7 @@ function agAsk(){
   });
 }
 // Striking the stream. Each key as it arrives, through the typist's own path:
-// the board that carries it put in (the layout the agent names to begin with),
+// the board that carries it put in (the group the agent names to begin with),
 // the margin released at the stop and the carriage run on to its end, a fresh
 // sheet at the bottom margin, the carriage turned for a right-to-left line at
 // its first letter, a mark struck over its letter. Two scripts need the key
@@ -3508,6 +3504,180 @@ function agEnd(){
   autoDone();
 }
 
+// === XKB: KEYBOARDS IN AND OUT ===
+// XKB symbols files, the keyboard format of Linux (/usr/share/X11/xkb/symbols),
+// are how Clark Nova's keyboards go out (to the A.I. agent, and to download)
+// and how a layout of the operator's own comes in. They are an interchange
+// format: Clark Nova keeps its own, simpler one inside. What a file says that
+// Clark Nova has no use for (a third and fourth level, dead keys, actions,
+// other files it includes) is left out when it comes in, on purpose.
+//
+// Keys are named by their place on the ISO/IEC 9995 grid, as XKB names them;
+// Clark Nova's keys are named by KeyboardEvent.code. One to one:
+const XKB_POS={Backquote:'TLDE',Backslash:'BKSL',IntlBackslash:'LSGT'};
+['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal']
+  .forEach((c,i)=>{XKB_POS[c]='AE'+String(i+1).padStart(2,'0');});
+['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight']
+  .forEach((c,i)=>{XKB_POS[c]='AD'+String(i+1).padStart(2,'0');});
+['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote']
+  .forEach((c,i)=>{XKB_POS[c]='AC'+String(i+1).padStart(2,'0');});
+['KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash']
+  .forEach((c,i)=>{XKB_POS[c]='AB'+String(i+1).padStart(2,'0');});
+const XKB_CODE={AE00:'Backquote',AB00:'IntlBackslash',AC12:'Backslash'};
+Object.keys(XKB_POS).forEach(c=>{XKB_CODE[XKB_POS[c]]=c;});
+// ASCII punctuation by its keysym name; letters and digits are their own names.
+const XKB_ASCII={' ':'space','!':'exclam','"':'quotedbl','#':'numbersign','$':'dollar','%':'percent',
+  '&':'ampersand',"'":'apostrophe','(':'parenleft',')':'parenright','*':'asterisk','+':'plus',
+  ',':'comma','-':'minus','.':'period','/':'slash',':':'colon',';':'semicolon','<':'less',
+  '=':'equal','>':'greater','?':'question','@':'at','[':'bracketleft','\\':'backslash',
+  ']':'bracketright','^':'asciicircum','_':'underscore','`':'grave','{':'braceleft','|':'bar',
+  '}':'braceright','~':'asciitilde'};
+// What a key stands for in plain text: an Arabic key its letter, not the shape
+// it strikes. A key that stands for more than one character (lam-alef) has no
+// single keysym and goes out as NoSymbol: lam and alef have keys of their own.
+function xkbChar(ch){
+  if(!ch)return '';
+  const i=AR_INFO.get(ch);
+  return i?i.base:ch;
+}
+function xkbSym(ch){
+  ch=xkbChar(ch);
+  if(!ch||Array.from(ch).length!==1)return 'NoSymbol';
+  if(/^[A-Za-z0-9]$/.test(ch))return ch;
+  if(XKB_ASCII[ch])return XKB_ASCII[ch];
+  return 'U'+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
+}
+// One layout as one xkb_symbols block, every key written out in full.
+function xkbWrite(id){
+  const L=LAYOUTS[id];
+  const out=['xkb_symbols "'+id+'" {','    name[Group1] = "'+L.name.replace(/["\\]/g,'')+'";'];
+  L.rows.forEach(r=>r.forEach(k=>{
+    const pos=XKB_POS[k.c];if(!pos)return;
+    const a=xkbSym(k.l),b=xkbSym(k.u);
+    if(a==='NoSymbol'&&b==='NoSymbol')return;
+    out.push('    key <'+pos+'> { [ '+a+', '+b+' ] };');
+  }));
+  out.push('};');
+  return out.join('\n')+'\n';
+}
+// Reading one in. The keysym names are looked up in a table fetched once, the
+// first time a file is loaded.
+let xkbNames=null;
+function xkbLoadNames(){
+  if(xkbNames)return Promise.resolve(xkbNames);
+  return fetch('xkb/keysyms.txt').then(r=>{if(!r.ok)throw new Error();return r.text();}).then(txt=>{
+    xkbNames=new Map();
+    txt.split('\n').forEach(l=>{if(!l||l[0]==='#')return;const s=l.split(' ');xkbNames.set(s[0],String.fromCodePoint(parseInt(s[1],16)));});
+    return xkbNames;
+  });
+}
+function xkbToChar(sym,unknown){
+  if(!sym||sym==='NoSymbol'||sym==='VoidSymbol')return '';
+  let m=sym.match(/^U\+?([0-9A-Fa-f]{4,6})$/);
+  if(m)return String.fromCodePoint(parseInt(m[1],16));
+  m=sym.match(/^0x0*1([0-9A-Fa-f]{6})$/);
+  if(m)return String.fromCodePoint(parseInt(m[1],16));
+  if(Array.from(sym).length===1)return sym;
+  const c=xkbNames&&xkbNames.get(sym);
+  if(c)return c;
+  unknown.add(sym);return '';
+}
+// The xkb_symbols blocks of a file: name, whether it is the default, the
+// includes it names, its name[Group1] and its keys' first-group symbols.
+function xkbParse(text){
+  const src=text.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'').replace(/^\s*#[^\n]*/gm,'');
+  const blocks=[];
+  const head=/((?:\w+\s+)*)xkb_symbols\s+"([^"]*)"\s*\{/g;let m;
+  while((m=head.exec(src))){
+    let depth=1,i=head.lastIndex;
+    while(i<src.length&&depth){if(src[i]==='{')depth++;else if(src[i]==='}')depth--;i++;}
+    const body=src.slice(head.lastIndex,i-1);head.lastIndex=i;
+    const b={name:m[2],isDefault:/\bdefault\b/.test(m[1]),title:'',includes:[],keys:{}};
+    const nm=body.match(/name\s*\[\s*Group1\s*\]\s*=\s*"([^"]*)"/i);if(nm)b.title=nm[1];
+    const inc=/\b(?:include|augment|override|replace)\s+"([^"]*)"/g;let q;
+    while((q=inc.exec(body)))q[1].split(/[+|]/).forEach(s=>{if(s.trim())b.includes.push(s.trim());});
+    const key=/\bkey\s*<(\w+)>\s*\{([^;]*?)\}\s*;/g;
+    while((q=key.exec(body))){
+      const g1=q[2].match(/symbols\s*\[\s*Group1\s*\]\s*=\s*\[([^\]]*)\]/i)||q[2].match(/\[([^\]]*)\]/);
+      if(g1)b.keys[q[1]]=g1[1].split(',').map(s=>s.trim());
+    }
+    blocks.push(b);
+  }
+  return blocks;
+}
+// A block's keys with the blocks it includes from the same file under them.
+// Includes of other files cannot be followed: there are no other files.
+function xkbResolve(blocks,b,seen){
+  seen=seen||new Set();
+  if(seen.has(b.name))return{};
+  seen.add(b.name);
+  const keys={};
+  b.includes.forEach(inc=>{
+    const m=inc.match(/^[^(]*\(([^)]*)\)/);
+    const nb=m?blocks.find(x=>x.name===m[1]):blocks.find(x=>x.name===inc);
+    if(nb)Object.assign(keys,xkbResolve(blocks,nb,seen));
+  });
+  return Object.assign(keys,b.keys);
+}
+// Clark Nova's own form: the four rows of character keys, two levels each.
+function xkbToLayout(blocks,b,fileName){
+  const keys=xkbResolve(blocks,b),unknown=new Set();
+  // An Arabic letter comes in as itself, and is struck as the built-in Arabic
+  // layout strikes it: in the shape that joins the next letter, the machine
+  // joining it to the one before (it goes out again as the letter).
+  const shape=ch=>AR_PF[ch]&&ch.length===1?(AR_PF[ch][2]||AR_PF[ch][0]):ch;
+  const at=pos=>{const s=keys[pos];return s?{l:shape(xkbToChar(s[0],unknown)),u:shape(xkbToChar(s[1],unknown))}:null;};
+  const rows=[
+    ['TLDE','AE01','AE02','AE03','AE04','AE05','AE06','AE07','AE08','AE09','AE10','AE11','AE12'],
+    ['AD01','AD02','AD03','AD04','AD05','AD06','AD07','AD08','AD09','AD10','AD11','AD12','BKSL'],
+    ['AC01','AC02','AC03','AC04','AC05','AC06','AC07','AC08','AC09','AC10','AC11'],
+    ['LSGT','AB01','AB02','AB03','AB04','AB05','AB06','AB07','AB08','AB09','AB10']
+  ].map(r=>r.map(pos=>{
+    const k=at(pos)||(pos==='TLDE'?at('AE00'):pos==='LSGT'?at('AB00'):pos==='BKSL'?at('AC12'):null);
+    if(!k||(!k.l&&!k.u))return null;
+    if(!k.u&&k.l&&k.l.toUpperCase()!==k.l)k.u=k.l.toUpperCase();
+    return{c:XKB_CODE[pos],l:k.l,u:k.u};
+  }).filter(Boolean));
+  const letters=rows.flat().map(k=>k.l).filter(c=>c&&/\p{L}/u.test(c));
+  const rtl=letters.length>0&&letters.filter(c=>RTL_RE.test(c)).length*2>letters.length;
+  const base=(b.title||fileName.replace(/\.[^.]*$/,'')+(b.name&&b.name!=='basic'?' ('+b.name+')':'')).trim()||'My layout';
+  const slug=(fileName.replace(/\.[^.]*$/,'')+'_'+b.name).toLowerCase().replace(/[^a-z0-9]+/g,'_');
+  return{L:{id:'x_'+slug,name:base,rtl:rtl,rows:rows},unknown:[...unknown],count:rows.flat().length};
+}
+function xkbSay(s,bad){const m=document.getElementById('xkb-msg');m.textContent=s;m.style.color=bad?'#f8a0a0':'';}
+function xkbAdd(res){
+  if(!res.count){xkbSay('No keys in that layout that Clark Nova can carry.',true);return;}
+  addCustomLayout(res.L);saveCustomLayouts();
+  updateLayoutUI(true);setLayout(res.L.id);
+  xkbSay('Loaded '+res.L.name+': '+res.count+' keys'+(res.unknown.length?'; left out: '+res.unknown.slice(0,6).join(', ')+(res.unknown.length>6?'\u2026':''):'')+'.');
+}
+document.getElementById('xkb-load').addEventListener('click',()=>document.getElementById('xkb-input').click());
+document.getElementById('xkb-input').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';
+  if(!f)return;
+  document.getElementById('xkb-variants').textContent='';
+  Promise.all([f.slice(0,1<<20).text(),xkbLoadNames()]).then(([text])=>{
+    const blocks=xkbParse(text);
+    if(!blocks.length){xkbSay('No xkb_symbols block in '+f.name+'.',true);return;}
+    if(blocks.length===1){xkbAdd(xkbToLayout(blocks,blocks[0],f.name));return;}
+    // A file of many variants: the operator picks one.
+    const box=document.getElementById('xkb-variants');
+    const sel=document.createElement('select');sel.className='ts-in';
+    blocks.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(b.title||b.name)+(b.isDefault?' (default)':'');sel.appendChild(o);});
+    sel.value=String(Math.max(0,blocks.findIndex(b=>b.isDefault)));
+    const go=document.createElement('button');go.className='help-act';go.textContent='Load this one';
+    go.addEventListener('click',()=>{box.textContent='';xkbAdd(xkbToLayout(blocks,blocks[+sel.value],f.name));});
+    box.appendChild(document.createElement('br'));box.appendChild(sel);box.appendChild(go);
+    xkbSay(f.name+' holds '+blocks.length+' layouts: pick one.');
+  }).catch(()=>xkbSay('Could not read '+f.name+'.',true));
+});
+function removeCustomLayout(id){
+  if(layoutId===id)setLayout('clarknova');
+  delete LAYOUTS[id];
+  LAYOUT_ORDER.splice(LAYOUT_ORDER.indexOf(id),1);
+  saveCustomLayouts();updateLayoutUI(true);
+}
+
 // === KEYBOARD LAYOUT ===
 // Changing the type basket: the keys are rebuilt with the new slugs, the pad
 // resized for however many keys the new rows hold, and the choice remembered
@@ -3546,19 +3716,37 @@ function setLayout(id,temp){
   updateLayoutUI();
   sheetMsg('Keyboard: '+LAYOUTS[id].name);
 }
-function updateLayoutUI(){
+function updateLayoutUI(rebuild){
   const pick=document.getElementById('layout-pick');
+  if(pick&&rebuild)pick.textContent='';
   if(pick&&!pick.childElementCount){
     LAYOUT_GROUPS.forEach(([grp,caption])=>{
+      const ids=LAYOUT_ORDER.filter(id=>LAYOUTS[id].group===grp);
+      if(!ids.length)return;
       const h=document.createElement('span');h.className='layout-grp';h.textContent=caption;
       pick.appendChild(h);
-      LAYOUT_ORDER.filter(id=>LAYOUTS[id].group===grp).forEach(id=>{
+      ids.forEach(id=>{
         const b=document.createElement('button');
         b.className='layout-opt';b.dataset.layout=id;b.textContent=LAYOUTS[id].name;
         b.addEventListener('click',()=>setLayout(id));
         pick.appendChild(b);
+        if(grp==='custom'){
+          const x=document.createElement('button');
+          x.className='layout-del';x.textContent='\u2715';x.title='Remove '+LAYOUTS[id].name;
+          x.addEventListener('click',()=>removeCustomLayout(id));
+          pick.appendChild(x);
+        }
       });
     });
+  }
+  const dl=document.getElementById('xkb-dl');
+  if(dl){
+    const can=LAYOUTS[layoutId].group!=='drawn';
+    dl.style.display=can?'':'none';
+    if(can){
+      dl.href='data:text/plain;charset=utf-8,'+encodeURIComponent(xkbWrite(layoutId));
+      dl.download=layoutId+'.xkb';
+    }
   }
   document.querySelectorAll('.layout-opt').forEach(b=>{
     b.classList.toggle('on',b.dataset.layout===layoutId);
