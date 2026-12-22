@@ -2,7 +2,7 @@
 // the cache name suffix, so changing it is what makes clients drop the old
 // bundle. The build workflow and the About dialog both read it back from here,
 // so it must stay a plain quoted literal on one line.
-const VERSION = '590';
+const VERSION = '591';
 const CACHE_PREFIX = 'clark-nova-v';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const ASSETS = [
@@ -33,29 +33,17 @@ const ASSETS = [
   '/paper/test-page-linear-a.txt',
   '/paper/test-page-linear-b.txt',
   '/paper/samples/sanskrit-rigveda.txt',
-  '/paper/samples/sanskrit-rigveda.about.txt',
   '/paper/samples/sanskrit-gita.txt',
-  '/paper/samples/sanskrit-gita.about.txt',
   '/paper/samples/cuneiform-gilgamesh.txt',
-  '/paper/samples/cuneiform-gilgamesh.about.txt',
   '/paper/samples/cuneiform-hammurabi.txt',
-  '/paper/samples/cuneiform-hammurabi.about.txt',
   '/paper/samples/greek-iliad.txt',
-  '/paper/samples/greek-iliad.about.txt',
   '/paper/samples/greek-revelation.txt',
-  '/paper/samples/greek-revelation.about.txt',
   '/paper/samples/hebrew-genesis.txt',
-  '/paper/samples/hebrew-genesis.about.txt',
   '/paper/samples/arabic-fatiha.txt',
-  '/paper/samples/arabic-fatiha.about.txt',
   '/paper/samples/georgian-rustaveli.txt',
-  '/paper/samples/georgian-rustaveli.about.txt',
   '/paper/samples/egyptian-book-of-the-dead-ani.txt',
-  '/paper/samples/egyptian-book-of-the-dead-ani.about.txt',
   '/paper/samples/linear-b-pylos-tripods.txt',
-  '/paper/samples/linear-b-pylos-tripods.about.txt',
   '/paper/samples/linear-a-libation.txt',
-  '/paper/samples/linear-a-libation.about.txt',
   '/audio/COMType_Typewriter%20Single%20Strike%201%20DPA4060_PMSFX_CWT.wav',
   '/audio/COMType_Typewriter%20Space%20Spacebar%2066%20DPA4060_PMSFX_CWT.wav',
   '/audio/COMType_Typewriter%20Backspace%2081%20DPA4060_PMSFX_CWT.wav',

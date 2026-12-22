@@ -152,9 +152,29 @@ knobs still sit between them.
 
 ### The typist
 
-The robot at the top of the right roll bar takes a `.txt` file and types it out on
-the machine — the point being a plain text file that comes off the platen as real
-typescript, ready to print.
+The robot at the top of the right roll bar types a text out on the machine — the
+point being plain text that comes off the platen as real typescript, ready to
+print. Pressing it opens the typist's dialog, which asks where the text comes
+from, then **Type now**:
+
+1. **From the shelf** — a test page for every layout (the one in the machine is
+   picked to begin with) or a piece of old writing from the archive, with a
+   **Download** button for the plain text file itself.
+2. **Type it here** — a text typed or pasted into the dialog.
+3. **From a file** — a `.txt` of your own, from a given line (1 to begin with)
+   for a given number of lines (as many as fit on an empty sheet: 44 upright,
+   30 sideways).
+4. **A.I. mode** — the operator's assistant answers on the sheet, under its name
+   and the time, then the carriage goes down for the human operator's line,
+   stamped with the time it is begun, and leaves you a line below it to answer
+   on. For now the answer says what can be said about A.I. mode today.
+
+Esc closes the dialog; Enter types now (Ctrl+Enter from inside the text).
+
+- **English is typed on Dvorak.** A text whose letters are all Latin is typed on
+  the Dvorak board, the typist's fastest: it puts the Dvorak layout in for the run
+  and yours back when it is done or you stop it. A reload in the meantime still
+  finds yours.
 
 - It **types rather than draws**: every character goes through the same strike as
   a key press, so it is bound by the same carriage — ink build-up, the bell at
@@ -188,9 +208,9 @@ typescript, ready to print.
 - **Combining marks are typed as a typist would.** A Devanagari vowel sign under
   or over its letter is struck by backing the carriage up a space first; the
   short i, which stands before its consonant on the page, is struck first.
-- **A test page per layout** (`paper/test-page*.txt`): every key in both cases
+- **A test page per layout** (`paper/test-page*.txt`, on the shelf): every key in both cases
   and, for the modern ones, a pangram in the layout's language.
-- **From the archive** (`paper/samples/`): real writing in the old scripts, ready
+- **From the archive** (`paper/samples/`, on the shelf): real writing in the old scripts, ready
   for the typist — Rigveda 1.1.1–2 and Bhagavad Gita 1.1 in Devanagari, the
   first line of Gilgamesh and law 1 of Hammurabi in cuneiform (spelled out
   syllabically), the opening of the hymn to Ra from the Book of the Dead of
@@ -206,7 +226,8 @@ typescript, ready to print.
   consonant skeleton without dots, Sanskrit and cuneiform with no spaces, words
   divided by the marks the scribes used — and holds the script alone, so the
   typist strikes nothing but the old signs; its source,
-  transliteration and translation are in a `.about.txt` note beside it.
+  transliteration and translation are in a `.about.txt` note beside it in this
+  repository.
 - The **keyboard is locked** while it works and the pad drains from teal to grey.
   Pressing any key takes the machine back — that key stops the typist and types
   nothing. At the bottom of the page it stops on its own.

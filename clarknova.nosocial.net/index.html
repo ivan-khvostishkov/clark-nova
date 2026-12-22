@@ -21,7 +21,7 @@ font-family:'Courier Prime','Courier New',monospace;touch-action:none;user-selec
 /* About dialog: this is UI prose, not typewriter output, so it drops the
    monospace body font. Sans-serif is narrower at the same size, which wraps
    fewer lines and is most of what keeps the dialog short enough for a phone. */
-#info-popup{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+#info-popup,#typist-popup{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
 .help-box{background:#2a2a2a;border:1px solid #555;border-radius:12px;padding:14px 16px;
 text-align:left;max-width:480px;width:90%;margin:auto;color:#ccc;font-size:10px;
 line-height:1.45;position:relative;user-select:text;-webkit-user-select:text}
@@ -65,6 +65,31 @@ padding:4px 8px;font:inherit;font-size:10px;cursor:pointer;-webkit-tap-highlight
 .layout-grp{flex-basis:100%;color:#888;font-size:9px;margin-top:4px}
 /* Where the keyboard is in the dialog. */
 .help-box :focus-visible{outline:2px solid #5ab4ac;outline-offset:1px}
+/* The typist's dialog: four places a text can come from, one of them chosen,
+   and the button that sets the typist going. */
+.ts-opt{border-top:1px solid #444;padding:8px 0}
+.ts-opt>label{display:flex;align-items:center;gap:6px;color:#eee;font-weight:700;cursor:pointer}
+.ts-opt input[type=radio]{margin:0;accent-color:#5ab4ac}
+.ts-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 0 20px}
+.ts-note{color:#888;font-size:9px;margin:4px 0 0 20px}
+.ts-in{background:#1e1e1e;color:#ddd;border:1px solid #555;border-radius:4px;
+font:inherit;font-size:12px;padding:4px 6px;min-width:0}
+select.ts-in{flex:1}
+textarea.ts-in{width:calc(100% - 20px);margin-left:20px;box-sizing:border-box;
+height:5.5em;resize:vertical;font-family:'Courier Prime','Courier New',monospace;margin-top:6px}
+input.ts-num{width:4.5em}
+.ts-btn{background:#333;color:#ddd;border:1px solid #555;border-radius:4px;padding:4px 10px;
+font:inherit;font-size:11px;cursor:pointer;text-decoration:none;white-space:nowrap;
+-webkit-tap-highlight-color:transparent}
+.ts-file{color:#aaa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14em}
+.ts-foot{border-top:1px solid #444;padding-top:10px;display:flex;align-items:center;gap:10px}
+.ts-go{background:#2f4f4c;color:#e6f4f2;border:1px solid #5ab4ac;border-radius:5px;
+padding:7px 22px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
+-webkit-tap-highlight-color:transparent}
+#ts-msg{color:#e06a9c;font-size:10px}
+/* A phone zooms the page onto any field set smaller than 16px when it takes the
+   focus; at 16px it leaves the page as it is. */
+@media (max-width:600px){.ts-in{font-size:16px}}
 #canvas-area{flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;background:#2a2a2a;position:relative}
 #vp-row{flex:1;display:flex;align-items:stretch;overflow:hidden;position:relative}
 #paper-viewport{flex:1;overflow:hidden;position:relative;cursor:grab}
@@ -274,9 +299,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-sec"><b>Margins:</b> The top one shows in where the carriage starts. The bottom one is the faint credit at the foot of the sheet &mdash; printed on the paper, not typed, and marking about where the type should stop. The machine itself prints nothing on a page but the type and its own watermark, which is a shade off white and meant not to be seen.</div>
 </div>
 <div class="help-pane" data-pane="typist">
-<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a <i>.txt</i> file out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so the file comes off the platen as real typescript.<br>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop, the typist presses margin release and types on to the end of the carriage, and the last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom of the page it stops on its own.</div>
-<div class="help-sec"><b>Test page:</b> What a typewriter is given when somebody wants to see whether it works &mdash; the machine's name, every key it carries in both cases, and a pangram to read the type off.<span class="help-blk"><button class="help-act" id="type-test">&#9654; Type the test page</button> &mdash; the typist takes the keyboard and types it out from where the carriage stands.</span><span class="help-blk"><a class="help-link" id="test-dl" href="paper/test-page.txt" download>Download test-page.txt</a> &mdash; the plain text file it is typing, to keep as an example of what the typist feeds on.</span></div>
-<div class="help-sec"><b>From the archive:</b> Real writing in the old scripts, as plain text files &mdash; give one to the typist on any layout. Each file holds the script alone, written the way the manuscripts write it; what it says, in English, is in the <i>about</i> note beside it.<span class="help-blk" id="sample-list"></span></div>
+<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a text out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so it comes off the platen as real typescript. Press it and say what to type: a test page or a piece of old writing from the shelf (a test page for every layout, the one in the machine first), a text typed or pasted in, a <i>.txt</i> file and which of its lines, or A.I. mode. Then <b>Type now</b>. A text in English it types on Dvorak, its fastest board: it puts the Dvorak layout in for the run and yours back when it is done or you stop it.<span class="help-blk"><button class="help-act" id="open-typist">&#9654; Open the typist</button></span>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop, the typist presses margin release and types on to the end of the carriage, and the last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom of the page it stops on its own.</div>
 </div>
 <div class="help-foot">
 <a class="help-donate" href="https://github.com/sponsors/ivan-khvostishkov" target="_blank" rel="noopener"><span class="hd-heart">&hearts;</span> Donate</a>
@@ -284,6 +307,22 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-foot-note"><a class="help-link" href="https://github.com/ivan-khvostishkov/clark-nova" target="_blank" rel="noopener">Source on GitHub</a> &mdash; issues, ideas and pull requests welcome.</div>
 </div>
 </div>
+</div>
+<div id="typist-popup" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:9999;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px 0">
+<form class="help-box" id="typist-form" autocomplete="off">
+<button type="button" class="help-x" id="ts-x" title="Close">&#x2715;</button>
+<div class="help-head"><div class="help-title">The typist</div><div class="help-sub">What shall it type?</div></div>
+<div class="ts-opt" data-src="shelf"><label><input type="radio" name="ts-src" value="shelf" checked> From the shelf</label>
+<div class="ts-row"><select class="ts-in" id="ts-shelf" aria-label="Test page or sample"></select><a class="ts-btn" id="ts-dl" href="paper/test-page.txt" download>Download</a></div></div>
+<div class="ts-opt" data-src="text"><label><input type="radio" name="ts-src" value="text"> Type it here</label>
+<textarea class="ts-in" id="ts-text" spellcheck="false" placeholder="Type or paste a text" aria-label="Text to type"></textarea></div>
+<div class="ts-opt" data-src="file"><label><input type="radio" name="ts-src" value="file"> From a file</label>
+<div class="ts-row"><button type="button" class="ts-btn" id="ts-choose">Choose a .txt file&hellip;</button><span class="ts-file" id="ts-fname">none chosen</span></div>
+<div class="ts-row"><label>From line <input class="ts-in ts-num" id="ts-start" type="number" min="1" value="1" inputmode="numeric"></label><label>lines <input class="ts-in ts-num" id="ts-count" type="number" min="1" value="44" inputmode="numeric"></label></div></div>
+<div class="ts-opt" data-src="ai"><label><input type="radio" name="ts-src" value="ai"> A.I. mode</label>
+<div class="ts-note">The operator's assistant answers on the sheet.</div></div>
+<div class="ts-foot"><button type="submit" class="ts-go" id="ts-go">Type now</button><span id="ts-msg" role="status"></span></div>
+</form>
 </div>
 <div id="keyboard-area"></div>
 <!-- Inert strip along the very bottom edge: it belongs to no key and has no
@@ -1472,6 +1511,9 @@ function handleKeyDown(e){
   // typed, and the keys move about the dialog instead (helpKey). Esc opens it
   // and closes it again.
   if(helpOpen()){helpKey(e);return;}
+  // The typist's dialog takes the keys the same way, except that its fields
+  // are typed into: only Esc (close) and Enter (Type now) are its own.
+  if(typistOpen()){typistKey(e);return;}
   if(e.repeat)return;
   if(c==='Escape'&&!autoRunning){openHelp();e.preventDefault();return;}
   // The typist holds the keyboard while it works. Any key takes it back — and
@@ -2677,6 +2719,22 @@ function autoCompile(text,startRow,startCol){
 }
 
 let autoRunning=false,autoActs=null,autoIdx=0,autoTimer=null,autoFull=false,autoName='';
+// What to type once this run has finished, if anything: a run whose text is
+// only known when the carriage gets there (the time a line is begun, say).
+let autoThen=null;
+// The typist types English on Dvorak, the board it is quickest on, whatever
+// layout is in the machine: it puts the Dvorak basket in for the run and the
+// operator's own back when the run is over. This is the layout to put back.
+let autoHome=null;
+function autoEnglish(text){
+  const letters=String(text).match(/\p{L}/gu);
+  return !!letters&&letters.every(c=>/[A-Za-z]/.test(c));
+}
+function autoRestoreLayout(){
+  if(!autoHome)return;
+  const h=autoHome;autoHome=null;
+  setLayout(h,true);
+}
 const robotEl=document.getElementById('robot');
 // The key the typist is striking lights up, and so does shift when the character
 // needs it. Shift is lit, not pressed: touching the real shift state here would
@@ -2691,10 +2749,13 @@ function autoSetRunning(on){
   if(on){document.body.classList.add('auto-typing');robotEl.classList.add('active');}
   else{document.body.classList.remove('auto-typing');robotEl.classList.remove('active');}
 }
-function autoHalt(){
-  clearTimeout(autoTimer);autoTimer=null;
+// keepLayout: another run follows straight on (autoThen), so a borrowed Dvorak
+// stays in for it rather than going out and back in between the two.
+function autoHalt(keepLayout){
+  clearTimeout(autoTimer);autoTimer=null;autoThen=null;
   autoActs=null;autoIdx=0;
   autoSetRunning(false);
+  if(!keepLayout)autoRestoreLayout();
   // The typist may have turned the carriage for a line the other way; it is
   // left the way the machine in it runs.
   setCarriageDir(LAYOUTS[layoutId].rtl);
@@ -2705,8 +2766,9 @@ function autoAbort(){
   sheetMsg('Stopped — the keyboard is yours');
 }
 function autoDone(){
-  const wasFull=autoFull;
-  autoHalt();
+  const wasFull=autoFull,then=autoThen;
+  autoHalt(!!then&&!wasFull);
+  if(then&&!wasFull){then();return;}
   sheetMsg(wasFull?'End of the page — stopped, keyboard unlocked'
                   :'Finished '+autoName+' — keyboard unlocked');
 }
@@ -2744,8 +2806,13 @@ function autoStart(text,name){
   });
 }
 function autoBegin(text,name){
+  if(autoEnglish(text)&&!/^dvorak/.test(layoutId)){
+    if(!autoHome)autoHome=layoutId;
+    setLayout('dvorak',true);
+  }
   const c=autoCompile(text,cursorRow,cursorCol);
   if(!c.acts.length){
+    autoThen=null;autoRestoreLayout();
     sheetMsg(c.full?'No room left on this page.':'Nothing to type in '+name+'.',true);
     return;
   }
@@ -2759,63 +2826,29 @@ function robotPress(){
   // started the run is also the one that ends it.
   if(autoRunning){autoAbort();return;}
   playMarRel();
-  document.getElementById('load-txt-input').click();
+  openTypist();
 }
-// The file is read as UTF-8 text; anything that is not text just maps to nothing
-// typable and is reported as such rather than printing rubbish.
-document.addEventListener('change',function(e){
-  if(e.target.id!=='load-txt-input')return;
-  const file=e.target.files&&e.target.files[0];
-  if(!file)return;
-  const name=file.name;
-  const reader=new FileReader();
-  reader.onload=function(ev){
-    e.target.value='';
-    document.getElementById('info-popup').style.display='none';
-    autoStart(String(ev.target.result||''),name);
-  };
-  reader.onerror=function(){
-    e.target.value='';
-    sheetMsg('Could not read that file.',true);
-  };
-  // Only the head of the file is read. One sheet holds some 3,400 characters, so
-  // a megabyte is already orders of magnitude more than can ever be typed onto
-  // it, and the cap is what stops a stray 400 MB file from being loaded whole
-  // just to fill 48 rows.
-  reader.readAsText(file.slice(0,1<<20));
-});
 bindLever('robot',robotPress);
 
-// The test page. It ships as a text file rather than as a string in here, for
-// the same reason the blank sheet ships as a page: it is something the operator
-// can have a copy of — the About dialog offers it for download beside the button
-// that types it — and what the typist reads then really is a .txt off the disk,
-// the same path a file of the operator's own takes. Precached by the worker, so
-// it types offline too.
-// Each basket of type has its own test page, so what the typist is given is
-// always every key the machine carries at the moment.
-function testPagePath(){return LAYOUTS[layoutId].test;}
-function typeTestPage(){
-  // The button is the stop button while it is typing, as the robot lever is.
-  if(autoRunning){autoAbort();return;}
-  playMarRel();
-  document.getElementById('info-popup').style.display='none';
-  if(!testPagePath()){
-    sheetMsg(LAYOUTS[layoutId].name+' is beyond Unicode \u2014 no file can hold it, so type it by hand.',true);
-    return;
-  }
-  fetch(testPagePath()).then(function(r){
-    if(!r.ok)throw new Error('http '+r.status);
-    return r.text();
-  }).then(function(t){
-    autoStart(t,'the test page');
-  }).catch(function(){
-    sheetMsg('Could not read the test page.',true);
-  });
-}
-document.getElementById('type-test').addEventListener('click',typeTestPage);
-
+// === THE TYPIST'S DIALOG ===
+// What the typist is to type comes from one of four places: the shelf (the
+// test pages and the old writing that ship with the machine), a text typed or
+// pasted into the dialog, a file of the operator's own, or A.I. mode. Each is
+// handed to the same autoStart, so all four are typed the same way.
+const tsPop=document.getElementById('typist-popup');
+const tsShelf=document.getElementById('ts-shelf');
+const TS_STORE='clarknova.typist';
+let tsFile=null,tsLayout=null;
+// Set once Type now has been taken up, until the dialog is next opened: a file
+// is read before anything is typed, and a second press in that moment must not
+// start a second run.
+let tsGoing=false;
+function typistOpen(){return tsPop.style.display!=='none';}
+function tsSay(s){document.getElementById('ts-msg').textContent=s||'';}
+function tsSrc(){const r=tsPop.querySelector('input[name="ts-src"]:checked');return r?r.value:'shelf';}
+function tsPick(v){const r=tsPop.querySelector('input[name="ts-src"][value="'+v+'"]');if(r)r.checked=true;}
 // Real writing in the old scripts, shipped as text files beside the test pages.
+// What each one is, in English, is in a note beside it in the repository.
 const SAMPLES=[
   ['paper/samples/sanskrit-rigveda.txt','Rigveda 1.1 \u2014 Sanskrit'],
   ['paper/samples/sanskrit-gita.txt','Bhagavad Gita 1.1 \u2014 Sanskrit'],
@@ -2829,29 +2862,145 @@ const SAMPLES=[
   ['paper/samples/egyptian-book-of-the-dead-ani.txt','Book of the Dead of Ani \u2014 hieroglyphs'],
   ['paper/samples/linear-b-pylos-tripods.txt','Pylos tripod tablet \u2014 Linear B'],
   ['paper/samples/linear-a-libation.txt','Libation formula \u2014 Linear A']];
+// The shelf: a test page for every layout that can have one (a script beyond
+// Unicode cannot: no file could hold it), then the old writing.
 (function(){
-  const list=document.getElementById('sample-list');
-  SAMPLES.forEach(([path,title])=>{
-    const row=document.createElement('span');row.className='help-blk';
-    const b=document.createElement('button');b.className='help-act';b.textContent='\u25B6 '+title;
-    b.addEventListener('click',()=>{
-      if(autoRunning){autoAbort();return;}
-      playMarRel();
-      document.getElementById('info-popup').style.display='none';
-      fetch(path).then(r=>{if(!r.ok)throw new Error();return r.text();})
-        .then(t=>autoStart(t,title)).catch(()=>sheetMsg('Could not read '+path+'.',true));
-    });
-    const a=document.createElement('a');a.className='help-link';a.href=path;a.download='';
-    a.textContent=path.slice(path.lastIndexOf('/')+1);
-    // The sample holds the script alone; what it is, in English, is in a
-    // note beside it.
-    const n=document.createElement('a');n.className='help-link';n.href=path.replace(/\.txt$/,'.about.txt');
-    n.target='_blank';n.rel='noopener';n.textContent='about';
-    row.appendChild(b);row.appendChild(document.createTextNode(' \u2014 '));row.appendChild(a);
-    row.appendChild(document.createTextNode(' \u00B7 '));row.appendChild(n);
-    list.appendChild(row);
+  const g1=document.createElement('optgroup');g1.label='Test pages';
+  LAYOUT_ORDER.forEach(id=>{
+    if(!LAYOUTS[id].test)return;
+    const o=document.createElement('option');o.value=LAYOUTS[id].test;
+    o.textContent='Test page \u2014 '+LAYOUTS[id].name;o.dataset.layout=id;g1.appendChild(o);
   });
+  const g2=document.createElement('optgroup');g2.label='From the archive';
+  SAMPLES.forEach(([path,title])=>{
+    const o=document.createElement('option');o.value=path;o.textContent=title;g2.appendChild(o);
+  });
+  tsShelf.appendChild(g1);tsShelf.appendChild(g2);
 })();
+function tsShelfChanged(){
+  const dl=document.getElementById('ts-dl');
+  dl.href=tsShelf.value;dl.download=tsShelf.value.slice(tsShelf.value.lastIndexOf('/')+1);
+}
+tsShelf.addEventListener('change',tsShelfChanged);
+// How many lines fit from the top of an empty sheet: what a file is cut to
+// unless the operator says otherwise. It follows the sheet, upright or sideways.
+function tsLinesDefault(){return ROWS-INITIAL_ROW+1;}
+function openTypist(){
+  // The test page of the layout in the machine is what is on offer, unless the
+  // operator has picked something else since the layout was last changed.
+  if(tsLayout!==layoutId){
+    tsLayout=layoutId;
+    const o=tsShelf.querySelector('option[data-layout="'+layoutId+'"]');
+    if(o)tsShelf.value=o.value;
+    tsShelfChanged();
+  }
+  document.getElementById('ts-count').value=tsLinesDefault();
+  try{const v=localStorage.getItem(TS_STORE);if(v)tsPick(v);}catch(e){}
+  tsSay('');tsGoing=false;
+  tsPop.style.display='flex';
+  const r=tsPop.querySelector('input[name="ts-src"]:checked');if(r)r.focus();
+}
+function closeTypist(){
+  tsPop.style.display='none';
+  if(tsPop.contains(document.activeElement))document.activeElement.blur();
+}
+// Working in a section picks it.
+tsPop.querySelectorAll('.ts-opt').forEach(sec=>{
+  sec.addEventListener('focusin',()=>tsPick(sec.dataset.src));
+  sec.addEventListener('click',()=>tsPick(sec.dataset.src));
+  sec.addEventListener('input',()=>tsPick(sec.dataset.src));
+  sec.addEventListener('change',()=>tsPick(sec.dataset.src));
+});
+tsPop.addEventListener('click',e=>{if(e.target===tsPop)closeTypist();});
+document.getElementById('ts-x').addEventListener('click',closeTypist);
+document.getElementById('ts-choose').addEventListener('click',()=>{
+  tsPick('file');document.getElementById('load-txt-input').click();
+});
+document.getElementById('open-typist').addEventListener('click',()=>{
+  closeHelp();if(autoRunning)autoAbort();openTypist();
+});
+// The file is only chosen here; it is read when Type now is pressed.
+document.addEventListener('change',function(e){
+  if(e.target.id!=='load-txt-input')return;
+  const file=e.target.files&&e.target.files[0];
+  e.target.value='';
+  if(!file)return;
+  tsFile=file;tsPick('file');
+  const n=document.getElementById('ts-fname');n.textContent=file.name;n.title=file.name;
+  tsSay('');
+});
+function typistKey(e){
+  if(e.code==='Escape'){e.preventDefault();if(!e.repeat)closeTypist();return;}
+  // Enter types now, except where it means something of its own: a new line
+  // in the text, or pressing the button or link that has the focus.
+  if((e.code==='Enter'||e.code==='NumpadEnter')&&!e.repeat){
+    const tag=(e.target&&e.target.tagName)||'';
+    if(tag==='TEXTAREA'&&!(e.ctrlKey||e.metaKey))return;
+    if(tag==='BUTTON'||tag==='A'||tag==='SELECT')return;
+    e.preventDefault();typistGo();
+  }
+}
+document.getElementById('typist-form').addEventListener('submit',e=>{e.preventDefault();typistGo();});
+function tsInt(id,def){const v=parseInt(document.getElementById(id).value,10);return v>0?v:def;}
+function typistGo(){
+  if(tsGoing||autoRunning||autoPending)return;
+  const src=tsSrc();
+  try{localStorage.setItem(TS_STORE,src);}catch(e){}
+  if(src==='shelf'){
+    const path=tsShelf.value,title=tsShelf.selectedOptions[0].textContent;
+    tsGoing=true;closeTypist();playMarRel();
+    fetch(path).then(r=>{if(!r.ok)throw new Error();return r.text();})
+      .then(t=>autoStart(t,title)).catch(()=>sheetMsg('Could not read '+path+'.',true));
+  }else if(src==='text'){
+    const t=document.getElementById('ts-text').value;
+    if(!t.trim()){tsSay('Nothing to type yet.');document.getElementById('ts-text').focus();return;}
+    tsGoing=true;closeTypist();playMarRel();autoStart(t,'your text');
+  }else if(src==='file'){
+    if(!tsFile){tsSay('Choose a file first.');document.getElementById('ts-choose').focus();return;}
+    const start=tsInt('ts-start',1),count=tsInt('ts-count',tsLinesDefault());
+    const file=tsFile,reader=new FileReader();
+    tsGoing=true;
+    reader.onload=function(ev){
+      const all=String(ev.target.result||'').replace(/\r\n?/g,'\n').split('\n');
+      if(start>all.length){tsGoing=false;tsSay(file.name+' has only '+all.length+' lines.');return;}
+      closeTypist();playMarRel();
+      autoStart(all.slice(start-1,start-1+count).join('\n'),file.name);
+    };
+    reader.onerror=function(){tsGoing=false;tsSay('Could not read that file.');};
+    // Only the head of the file is read. One sheet holds some 3,400
+    // characters, so a megabyte is already far more than can ever be typed
+    // onto it, and the cap stops a stray 400 MB file being loaded whole.
+    reader.readAsText(file.slice(0,1<<20));
+  }else{
+    tsGoing=true;closeTypist();playMarRel();aiMode();
+  }
+}
+
+// === A.I. MODE ===
+// What A.I. mode can do today, typed onto the sheet like any other text: the
+// assistant's answer under its name and the time, then the operator's name and
+// the time that line is begun, and the carriage left on the next line but one
+// for the operator to answer.
+const DAY3=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function aiStamp(d){
+  return DAY3[d.getDay()]+', '+d.getDate()+' '+MON3[d.getMonth()]+' '+d.getFullYear()
+    +', '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+}
+// Set to fit an upright sheet's line.
+const AI_ANSWER=[
+  'According to the information I can share with you right',
+  'now, A.I. mode is not available. Please sponsor the typist',
+  'and contact clarknova@nosocial.net to turn it on.'];
+function aiMode(){
+  // An empty line above the answer: one return when the carriage is already at
+  // the start of a line, two when it stands in the middle of one.
+  const lead=cursorCol===INITIAL_COL?'\n':'\n\n';
+  const answer=lead+'[OPERATOR\'S ASSISTANT] * '+aiStamp(new Date())+'\n\n'+AI_ANSWER.join('\n')+'\n\n';
+  // The operator's line is stamped when the carriage gets to it, not now.
+  autoStart(answer,'A.I. mode');
+  autoThen=()=>autoStart('[HUMAN OPERATOR] * '+aiStamp(new Date())+'\n\n','A.I. mode');
+}
 
 // === KEYBOARD LAYOUT ===
 // Changing the type basket: the keys are rebuilt with the new slugs, the pad
@@ -2861,14 +3010,16 @@ const SAMPLES=[
 function layoutChars(id){
   let t='';LAYOUTS[id].rows.forEach(r=>r.forEach(k=>{t+=k.l+k.u;}));return t;
 }
-function setLayout(id){
+// temp: the typist borrowing a layout for a run. It is not remembered for the
+// next visit, so a reload in the middle of a run still finds the operator's own.
+function setLayout(id,temp){
   if(!LAYOUTS[id]||id===layoutId)return;
   if(autoRunning)autoAbort();
   layoutId=id;
   // The keys go up at once; striking waits until the layout's faces are in.
   layoutLoading=true;
   loadFacesFor(layoutChars(id)).then(()=>{if(layoutId===id){layoutLoading=false;buildKB();uSL();}});
-  try{localStorage.setItem(LAYOUT_STORE,id);}catch(e){}
+  if(!temp){try{localStorage.setItem(LAYOUT_STORE,id);}catch(e){}}
   applyLayoutMaps();
   setCarriageDir(LAYOUTS[id].rtl);
   buildKB();uSL();
@@ -2899,16 +3050,6 @@ function updateLayoutUI(){
   document.querySelectorAll('.layout-opt').forEach(b=>{
     b.classList.toggle('on',b.dataset.layout===layoutId);
   });
-  const dl=document.getElementById('test-dl');
-  if(dl){
-    const path=testPagePath();
-    // A script beyond Unicode has no test page: no file could hold it.
-    dl.parentNode.style.display=path?'':'none';
-    if(path){
-      dl.href=path;
-      dl.textContent='Download '+path.slice(path.lastIndexOf('/')+1);
-    }
-  }
 }
 
 // === ABOUT DIALOG TABS ===
