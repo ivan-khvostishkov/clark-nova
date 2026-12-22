@@ -159,6 +159,11 @@ knobs still sit between them.
   faint credit line below it. See [Printing](#printing) for the one driver quirk
   worth knowing.
 
+### The rulers
+
+The two rulers count the columns, with the margin stops as red notches. A teal
+triangle and a faint teal band mark the column the carriage is on.
+
 ### The typist
 
 The robot at the top of the right roll bar types a text out on the machine — the
@@ -172,7 +177,11 @@ from, then **Type now**:
 2. **From a file** — a `.txt` of your own, from a given line (1 to begin with)
    for a given number of lines (as many as fit between the carriage and the
    bottom margin, clear of the credit at the foot: 40 upright and 26 sideways on
-   an empty sheet). Typed as it is, like the shelf.
+   an empty sheet). Typed as it is, like the shelf. Tick **Line numbers** to
+   put each line's number in the file in the left margin, flush against it: the
+   typist backs a space for each digit and one more, types the number and a
+   space, and is back where the line starts — from line 142, `142 ` sits just
+   left of the margin.
 3. **As the operator** — your own words, typed or pasted into the dialog, under
    `[HUMAN OPERATOR] * Tue, 22 Dec 2026, 07:22` (the time you press Type now)
    and an empty line.

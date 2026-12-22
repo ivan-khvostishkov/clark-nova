@@ -90,6 +90,14 @@ padding:7px 22px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
 /* A phone zooms the page onto any field set smaller than 16px when it takes the
    focus; at 16px it leaves the page as it is. */
 @media (max-width:600px){.ts-in{font-size:16px}}
+/* Where the carriage is, on both rulers: a teal triangle over the current
+   column and a faint band across it. Teal, so the red margin notches stay the
+   only red on the rulers. */
+.col-mark{position:absolute;top:0;height:100%;pointer-events:none;
+background:rgba(90,180,172,0.16)}
+.col-mark::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #5ab4ac}
+#ruler-bottom .col-mark::before{top:auto;bottom:0;border-top:none;border-bottom:6px solid #5ab4ac}
 /* The pull-in dialog: two ways in, side by side, and the pile above them. */
 .fd-pile{display:flex;align-items:flex-start;gap:8px;border-top:1px solid #444;
 padding:8px 0;color:#eee;cursor:pointer}
@@ -313,7 +321,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-sec"><b>Margins:</b> The top one shows in where the carriage starts. The bottom one is the faint credit at the foot of the sheet &mdash; printed on the paper, not typed, and marking about where the type should stop. The machine itself prints nothing on a page but the type and its own watermark, which is a shade off white and meant not to be seen.</div>
 </div>
 <div class="help-pane" data-pane="typist">
-<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a text out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so it comes off the platen as real typescript. Press it and say what to type: a test page or a piece of old writing from the shelf (a test page for every layout, the one in the machine first), a <i>.txt</i> file and which of its lines, your own words as the operator (typed under <i>[HUMAN OPERATOR]</i> and the time), or A.I. mode, where the operator's assistant answers under its own name. Then <b>Type now</b>. It types on the layout the text is written for &mdash; Greek on the Greek keys, Arabic on the Arabic, English on Dvorak, its fastest board &mdash; putting that layout in for the run, so you see the keys it strikes, and yours back when it is done or you stop it.<span class="help-blk"><button class="help-act" id="open-typist">&#9654; Open the typist</button></span>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop, the typist presses margin release and types on to the end of the carriage, and the last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom margin it puts the sheet on the pile and carries on on a fresh one; pull out to get them all.</div>
+<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a text out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so it comes off the platen as real typescript. Press it and say what to type: a test page or a piece of old writing from the shelf (a test page for every layout, the one in the machine first), a <i>.txt</i> file and which of its lines (with <b>Line numbers</b> ticked, each line's number in the file goes in the left margin, flush against it, typed as a typist would: back a space for each digit and one more, the number, a space), your own words as the operator (typed under <i>[HUMAN OPERATOR]</i> and the time), or A.I. mode, where the operator's assistant answers under its own name. Then <b>Type now</b>. It types on the layout the text is written for &mdash; Greek on the Greek keys, Arabic on the Arabic, English on Dvorak, its fastest board &mdash; putting that layout in for the run, so you see the keys it strikes, and yours back when it is done or you stop it.<span class="help-blk"><button class="help-act" id="open-typist">&#9654; Open the typist</button></span>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop, the typist presses margin release and types on to the end of the carriage, and the last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom margin it puts the sheet on the pile and carries on on a fresh one; pull out to get them all.</div>
 </div>
 <div class="help-foot">
 <a class="help-donate" href="https://github.com/sponsors/ivan-khvostishkov" target="_blank" rel="noopener"><span class="hd-heart">&hearts;</span> Donate</a>
@@ -330,7 +338,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="ts-row"><select class="ts-in" id="ts-shelf" aria-label="Test page or sample"></select><a class="ts-btn" id="ts-dl" href="paper/test-page.txt" download>Download</a></div></div>
 <div class="ts-opt" data-src="file"><label><input type="radio" name="ts-src" value="file"> From a file</label>
 <div class="ts-row"><button type="button" class="ts-btn" id="ts-choose">Choose a .txt file&hellip;</button><span class="ts-file" id="ts-fname">none chosen</span></div>
-<div class="ts-row"><label>From line <input class="ts-in ts-num" id="ts-start" type="number" min="1" value="1" inputmode="numeric"></label><label>lines <input class="ts-in ts-num" id="ts-count" type="number" min="1" value="44" inputmode="numeric"></label></div></div>
+<div class="ts-row"><label>From line <input class="ts-in ts-num" id="ts-start" type="number" min="1" value="1" inputmode="numeric"></label><label>lines <input class="ts-in ts-num" id="ts-count" type="number" min="1" value="44" inputmode="numeric"></label><label><input type="checkbox" id="ts-numbers"> Line numbers</label></div></div>
 <div class="ts-opt" data-src="text"><label><input type="radio" name="ts-src" value="text"> As the operator</label>
 <textarea class="ts-in" id="ts-text" spellcheck="false" placeholder="Type or paste what you have to say" aria-label="Text to type"></textarea>
 <div class="ts-note">Typed under [HUMAN OPERATOR] and the time you press Type now.</div></div>
@@ -1001,6 +1009,7 @@ function cursorPxX(){return GRID_LEFT+(physCol()-1)*CELL_W;}
 function cursorPxY(){return GRID_TOP+(cursorRow-1)*CELL_H;}
 
 function updateCursor(){
+  placeColMark();
   cursorEl.style.left=cursorPxX()+'px';
   cursorEl.style.top=cursorPxY()+'px';
   cursorEl.style.width=CELL_W+'px';
@@ -1909,6 +1918,17 @@ function drawRuler(container){
   const rulerOffset=gridScreenLeft-extra*cellPx;
   cvs.style.left=Math.round(rulerOffset)+'px';
   container.appendChild(cvs);
+  const mark=document.createElement('div');mark.className='col-mark';
+  container.appendChild(mark);
+  placeColMark();
+}
+// The column marker follows the carriage without the rulers being redrawn.
+function placeColMark(){
+  const cellPx=CELL_W*viewScale;
+  const x=ROLL_W+viewX+(GRID_LEFT+(physCol()-1)*CELL_W)*viewScale;
+  document.querySelectorAll('.col-mark').forEach(m=>{
+    m.style.left=Math.round(x)+'px';m.style.width=Math.max(2,Math.round(cellPx))+'px';
+  });
 }
 // === ZOOM & PAN ===
 // Mouse wheel zoom (only on paper area)
@@ -2735,7 +2755,8 @@ function strikeOrder(line,rtl){
   }
   return cl.map((c,m)=>(rtl!==inRun[m])&&MIRROR[c]?MIRROR[c]:c).join('');
 }
-function autoCompile(text,startRow,startCol){
+// opts.numbers: each line is numbered, opts.first being the first one's number.
+function autoCompile(text,startRow,startCol,opts){
   const acts=[];
   const AUTO_MAX_COL=autoMaxCol(),AUTO_LINE_W=autoLineW();
   let row=startRow,col=startCol,full=false,released=marginReleased,sheets=0;
@@ -2824,6 +2845,21 @@ function autoCompile(text,startRow,startCol){
     // line: its words are simply spaced one apart, because the carriage is not
     // where the file thinks it is.
     let atLineStart=true,aligned=li===0?!resumed:true;
+    // A line number goes in the margin as a typist puts it there: back a space
+    // for each digit and one more, the number, a space, and the carriage is
+    // where it started, the numbers set flush against the margin. A line taken
+    // up in the middle (a run resumed mid-line) has its start elsewhere, and
+    // goes unnumbered. Right to left the digits go in last first, so the number
+    // still reads the right way in the right-hand margin.
+    if(opts&&opts.numbers&&col===INITIAL_COL){
+      const digits=autoMapWord(String(opts.first+li));
+      const n=String(opts.first+li).length;
+      if(n<INITIAL_COL-1){
+        for(let k=0;k<=n;k++){acts.push({t:'bs'});col--;}
+        (dirs[li]?digits.slice().reverse():digits).forEach(strike);
+        acts.push({t:'sp'});col++;
+      }
+    }
     while(i<line.length){
       if(line[i]===' '||line[i]==='\t'){
         while(i<line.length&&(line[i]===' '||line[i]==='\t')){
@@ -3000,22 +3036,22 @@ function autoStep(){
 // The faces a file needs are fetched before the run is worked out, because
 // whether a face carries a character can only be told once it is in.
 let autoPending=false;
-function autoStart(text,name){
+function autoStart(text,name,opts){
   if(autoPending)return;
   autoPending=true;
   sheetMsg('Fetching the type for '+name+'\u2026');
   loadFacesFor(String(text).normalize('NFC')).then(()=>{
     autoPending=false;
-    autoBegin(text,name);
+    autoBegin(text,name,opts);
   });
 }
-function autoBegin(text,name){
+function autoBegin(text,name,opts){
   const want=autoLayoutFor(text);
   if(want!==layoutId){
     if(!autoHome)autoHome=layoutId;
     setLayout(want,true);
   }
-  const c=autoCompile(text,cursorRow,cursorCol);
+  const c=autoCompile(text,cursorRow,cursorCol,opts);
   if(!c.acts.length){
     autoThen=null;autoRestoreLayout();
     sheetMsg(c.full?'No room left on this page.':'Nothing to type in '+name+'.',true);
@@ -3152,6 +3188,10 @@ function typistKey(e){
   }
 }
 document.getElementById('typist-form').addEventListener('submit',e=>{e.preventDefault();typistGo();});
+try{document.getElementById('ts-numbers').checked=localStorage.getItem('clarknova.numbers')==='1';}catch(e){}
+document.getElementById('ts-numbers').addEventListener('change',e=>{
+  try{localStorage.setItem('clarknova.numbers',e.target.checked?'1':'0');}catch(err){}
+});
 function tsInt(id,def){const v=parseInt(document.getElementById(id).value,10);return v>0?v:def;}
 function typistGo(){
   if(tsGoing||autoRunning||autoPending)return;
@@ -3176,9 +3216,12 @@ function typistGo(){
     tsGoing=true;
     reader.onload=function(ev){
       const all=String(ev.target.result||'').replace(/\r\n?/g,'\n').split('\n');
+      // A file ending in a line break has no line after it.
+      if(all.length>1&&all[all.length-1]==='')all.pop();
       if(start>all.length){tsGoing=false;tsSay(file.name+' has only '+all.length+' lines.');return;}
       closeTypist();playMarRel();
-      autoStart(all.slice(start-1,start-1+count).join('\n'),file.name);
+      const numbers=document.getElementById('ts-numbers').checked;
+      autoStart(all.slice(start-1,start-1+count).join('\n'),file.name,{numbers:numbers,first:start});
     };
     reader.onerror=function(){tsGoing=false;tsSay('Could not read that file.');};
     // Only the head of the file is read. One sheet holds some 3,400
