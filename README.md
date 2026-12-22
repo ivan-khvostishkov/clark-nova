@@ -202,10 +202,11 @@ Esc closes the dialog; Enter types now (Ctrl+Enter from inside the text).
 
 - **It types on the keys that carry the text.** The typist stays on the layout in
   the machine for as long as it has the next character. When it does not, it puts
-  in a layout that does — Dvorak first, its fastest board — and stays on that one
-  until a character it lacks. A German text goes on in Dvorak until its first
-  umlaut, then stays in German; an English one on a Russian machine goes over to
-  Dvorak at its first letter. The keys it strikes light up, and your layout comes
+  in a layout that does and stays on that one until a character it lacks.
+  English is always typed on Dvorak, the typist's fastest board: it never works
+  the Clark Nova or US boards, so with one of those in the machine (or Russian,
+  say) an English text goes over to Dvorak at its first letter. A German text
+  goes on in Dvorak until its first umlaut, then stays in German. The keys it strikes light up, and your layout comes
   back when it is done or you stop it. A reload in the meantime still finds yours.
 
 - It **types rather than draws**: every character goes through the same strike as
