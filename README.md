@@ -182,6 +182,8 @@ from, then **Type now**:
    typist backs a space for each digit and one more, types the number and a
    space, and is back where the line starts — from line 142, `142 ` sits just
    left of the margin.
+The last two make up the **Turing machine**, named in honour of Alan Turing:
+
 3. **Operator mode** — your own words, typed or pasted into the dialog, under
    `[HUMAN OPERATOR] * Tue, 22 Dec 2026, 07:22` (the time you press Type now)
    and an empty line.
