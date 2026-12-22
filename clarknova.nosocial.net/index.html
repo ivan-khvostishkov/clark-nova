@@ -108,8 +108,8 @@ padding:8px 0;color:#eee;cursor:pointer}
 .fd-pile small{display:block;color:#888;font-size:9px;font-weight:400;margin-top:2px}
 .fd-ways{display:flex;gap:8px;border-top:1px solid #444;padding-top:10px}
 .fd-ways .ts-go{flex:1;padding:9px 8px}
-/* How many sheets the pull-out lever will deliver: the pile and the sheet in
-   the machine. Shown only while there is a pile, centred over the lever inside
+/* How many sheets are on the pile; the sheet in the machine is not on it yet,
+   though it comes out with them at the pull-out. Shown only while there is a pile, centred over the lever inside
    the roll bar, which is too narrow to hang it off a corner. */
 #pile-badge{position:absolute;top:-20px;left:50%;transform:translateX(-50%);min-width:16px;height:16px;
 padding:0 4px;box-sizing:border-box;border-radius:8px;background:#5ab4ac;color:#11302d;
@@ -320,7 +320,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-sec"><b>Touch guides:</b> A small crosshair marks the exact spot you touched, so you can calibrate your aim: teal on a hit, pink on a miss. On a miss the pad turns pink and fades back to teal; taps during the pause only restart that fade.</div>
 </div>
 <div class="help-pane" data-pane="paper">
-<div class="help-sec"><b>Paper feed:</b> The two levers at the ends of the left roll bar are the paper path &mdash; the knobs between them still roll the platen.<span class="help-blk"><b>Top lever &mdash; pull a page in.</b> Asks what goes in: an <b>empty sheet</b>, or an image &mdash; a previously pulled sheet, a form, or a card to type on top of it. Tick <b>Put the sheet in the machine on the pile first</b> to keep the sheet you are on: the badge on the bottom lever counts the sheets that will come out, and the next pull-out saves them all at once, the pile first and the sheet in the machine last. The typist uses the pile too: when a run reaches the bottom margin, it puts the sheet on the pile, feeds an empty one and types on from the top, so a long text comes out as a pile of sheets. The pile lasts until it is pulled out. Reload the page and it is gone, like a page with coffee spilt on it: paper has no backup unless you make copies yourself. The page must be 2480 &times; 3508 px upright or 3508 &times; 2480 sideways (a sheet pulled from Clark Nova) &mdash; &plusmn;1 px tolerance for rounding. A sideways page turns the machine with it.</span><span class="help-blk"><b>Bottom lever &mdash; pull the page out.</b> Saves the sheet as a PNG the size of the sheet in the machine. If you pulled a page in, the name it came in under is offered again, so the sheet goes back where it came from.</span><span class="help-blk">Paper goes in and out as an image. To turn a PDF into one, or a typed sheet back into a PDF, use <a class="help-link" href="https://pdfhero.nosocial.net/" target="_blank" rel="noopener">PDFhero</a> &mdash; pdfhero.nosocial.net</span><span class="help-blk">Reload for a fresh sheet.</span></div>
+<div class="help-sec"><b>Paper feed:</b> The two levers at the ends of the left roll bar are the paper path &mdash; the knobs between them still roll the platen.<span class="help-blk"><b>Top lever &mdash; pull a page in.</b> Asks what goes in: an <b>empty sheet</b>, or an image &mdash; a previously pulled sheet, a form, or a card to type on top of it. Tick <b>Put the sheet in the machine on the pile first</b> to keep the sheet you are on: the badge on the bottom lever counts the sheets on the pile, and the next pull-out saves them all at once, the pile first and the sheet in the machine last. The typist uses the pile too: when a run reaches the bottom margin, it puts the sheet on the pile, feeds an empty one and types on from the top, so a long text comes out as a pile of sheets. The pile lasts until it is pulled out. Reload the page and it is gone, like a page with coffee spilt on it: paper has no backup unless you make copies yourself. The page must be 2480 &times; 3508 px upright or 3508 &times; 2480 sideways (a sheet pulled from Clark Nova) &mdash; &plusmn;1 px tolerance for rounding. A sideways page turns the machine with it.</span><span class="help-blk"><b>Bottom lever &mdash; pull the page out.</b> Saves the sheet as a PNG the size of the sheet in the machine. If you pulled a page in, the name it came in under is offered again, so the sheet goes back where it came from.</span><span class="help-blk">Paper goes in and out as an image. To turn a PDF into one, or a typed sheet back into a PDF, use <a class="help-link" href="https://pdfhero.nosocial.net/" target="_blank" rel="noopener">PDFhero</a> &mdash; pdfhero.nosocial.net</span><span class="help-blk">Reload for a fresh sheet.</span></div>
 <div class="help-sec"><b>Turning the sheet:</b> The lever at the foot of the right roll bar turns the paper a quarter-turn &mdash; the same A4 sheet fed in sideways. The type stays the same size, so an upright sheet holds 80 columns of 48 rows and a sideways one 113 of 34, with the same margins of paper all round and the rulers grown to match.<br>Everything on the sheet turns with it &mdash; type, pre-printed credit and all &mdash; as it would if you took the paper out and put it back in sideways. Every press turns it the same way round, so it takes <b>four</b> to bring the sheet back as it was: upright but upside down after two, sideways the other way round after three. The carriage returns to the top of the page.</div>
 <div class="help-sec"><b>Margins:</b> The top one shows in where the carriage starts. The bottom one is the faint credit at the foot of the sheet &mdash; printed on the paper, not typed, and marking about where the type should stop. The machine itself prints nothing on a page but the type and its own watermark, which is a shade off white and meant not to be seen.</div>
 </div>
@@ -2220,10 +2220,10 @@ document.getElementById('fd-file').addEventListener('click',()=>{
 });
 function updatePileBadge(){
   const b=document.getElementById('pile-badge');
-  b.textContent=pile.length?String(pile.length+1):'';
+  b.textContent=pile.length?String(pile.length):'';
   b.classList.toggle('on',pile.length>0);
   document.getElementById('paper-out').title=pile.length
-    ?'Pull the pages out \u2014 '+(pile.length+1)+' sheets: the pile and the one in the machine'
+    ?'Pull the pages out \u2014 the '+pile.length+' on the pile and the one in the machine'
     :'Pull the page out \u2014 save the sheet as a PNG';
 }
 // A name not already taken on the pile: two sheets pulled in the same minute

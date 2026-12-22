@@ -140,9 +140,9 @@ knobs still sit between them.
   of. The image must be 2480 × 3508 px upright or 3508 × 2480 sideways, ±1 px.
 - **The pile.** Tick *Put the sheet in the machine on the pile first* in that
   dialog and the sheet you are on is laid aside before the new one goes in. A
-  badge on the bottom lever counts the sheets that will come out, and the next
-  pull-out saves them all at once, each its own PNG: the pile in the order it was
-  laid, then the sheet in the machine. The typist piles sheets the same way when
+  badge on the bottom lever counts the sheets on the pile, and the next pull-out
+  saves them all at once, each its own PNG: the pile in the order it was laid,
+  then the sheet in the machine. The typist piles sheets the same way when
   a run reaches the bottom margin. The pile is only in memory: reload the page
   and it is gone, like a page with coffee spilt on it — paper has no backup
   unless you make copies yourself.
