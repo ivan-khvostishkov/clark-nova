@@ -299,7 +299,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-sec"><b>Margins:</b> The top one shows in where the carriage starts. The bottom one is the faint credit at the foot of the sheet &mdash; printed on the paper, not typed, and marking about where the type should stop. The machine itself prints nothing on a page but the type and its own watermark, which is a shade off white and meant not to be seen.</div>
 </div>
 <div class="help-pane" data-pane="typist">
-<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a text out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so it comes off the platen as real typescript. Press it and say what to type: a test page or a piece of old writing from the shelf (a test page for every layout, the one in the machine first), a text typed or pasted in, a <i>.txt</i> file and which of its lines, or A.I. mode. Then <b>Type now</b>. A text in English it types on Dvorak, its fastest board: it puts the Dvorak layout in for the run and yours back when it is done or you stop it.<span class="help-blk"><button class="help-act" id="open-typist">&#9654; Open the typist</button></span>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop, the typist presses margin release and types on to the end of the carriage, and the last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom of the page it stops on its own.</div>
+<div class="help-sec"><b>The typist:</b> The robot at the top of the right roll bar types a text out on the machine for you &mdash; same strikes, same sounds, same keys lighting up, so it comes off the platen as real typescript. Press it and say what to type: a test page or a piece of old writing from the shelf (a test page for every layout, the one in the machine first), a text typed or pasted in, a <i>.txt</i> file and which of its lines, or A.I. mode. Then <b>Type now</b>. It types on the layout the text is written for &mdash; Greek on the Greek keys, Arabic on the Arabic, English on Dvorak, its fastest board &mdash; putting that layout in for the run, so you see the keys it strikes, and yours back when it is done or you stop it.<span class="help-blk"><button class="help-act" id="open-typist">&#9654; Open the typist</button></span>It keeps the carriage honest: it never wraps a line &mdash; a line too long for the sheet runs into the margin stop, the typist presses margin release and types on to the end of the carriage, and the last letters pile up there, struck one over another, as when a typist forgets the return &mdash; and leading blanks are typed as TAB and spaces. Every character in the file is struck if anything on the machine can strike it &mdash; a key on this layout, a key on any other layout, or a face that carries it &mdash; as if you had swapped the keyboard for that one letter, though the keyboard on screen stays as it is. Failing that it strikes the nearest thing (dashes, smart quotes, an accented letter as its bare one), and skips what has nothing near. It starts from wherever the carriage is standing.<br>The keyboard is locked while it works and the pad turns grey. <b>Press any key to take it back</b> &mdash; that key stops the typist and types nothing. At the bottom of the page it stops on its own.</div>
 </div>
 <div class="help-foot">
 <a class="help-donate" href="https://github.com/sponsors/ivan-khvostishkov" target="_blank" rel="noopener"><span class="hd-heart">&hearts;</span> Donate</a>
@@ -1543,6 +1543,9 @@ function handleKeyDown(e){
   if(kd){typeCharacter(isShifted()?kd.u:kd.l);hlK(c,1);e.preventDefault();}
 }
 function handleKeyUp(e){const c=e.code;
+  // A dialog has the keyboard: a key let go there (the Shift of a system
+  // layout switch, say) is no key of the machine's, and makes no sound.
+  if(helpOpen()||typistOpen()){if(c==='ShiftLeft'||c==='ShiftRight')shiftHeld=false;return;}
   if(c==='ShiftLeft'||c==='ShiftRight'){
     shiftHeld=false;
     if(shiftJustLocked){shiftJustLocked=false;hlK(c,0);return;}
@@ -2722,13 +2725,49 @@ let autoRunning=false,autoActs=null,autoIdx=0,autoTimer=null,autoFull=false,auto
 // What to type once this run has finished, if anything: a run whose text is
 // only known when the carriage gets there (the time a line is begun, say).
 let autoThen=null;
-// The typist types English on Dvorak, the board it is quickest on, whatever
-// layout is in the machine: it puts the Dvorak basket in for the run and the
-// operator's own back when the run is over. This is the layout to put back.
+// The typist types on the board the text was written for, so the keys it
+// strikes are the ones that light up: it puts that layout in for the run and
+// the operator's own back when the run is over, finished or stopped. English
+// goes on Dvorak, the board it is quickest on. This is the layout to put back.
 let autoHome=null;
 function autoEnglish(text){
   const letters=String(text).match(/\p{L}/gu);
   return !!letters&&letters.every(c=>/[A-Za-z]/.test(c));
+}
+// The faces a layout's keys are struck in, other than the machine's own.
+const layoutFaceCache={};
+function layoutFaces(id){
+  if(!layoutFaceCache[id]){
+    const s=new Set();
+    LAYOUTS[id].rows.forEach(r=>r.forEach(k=>{
+      for(const ch of[k.l,k.u])if(ch){const f=faceFor(ch);if(f!==FACE_MAIN)s.add(f);}
+    }));
+    layoutFaceCache[id]=s;
+  }
+  return layoutFaceCache[id];
+}
+// The layout that carries most of the text: a character on one of its keys
+// counts twice, one in its script but on no key of it (a sign of the block no
+// key carries, an Arabic letter in a shape of its own) once. A tie keeps the
+// layout in the machine. Scripts beyond Unicode are never chosen: no text
+// holds them.
+function autoLayoutFor(text){
+  const s=String(text).normalize('NFC');
+  if(autoEnglish(s))return /^dvorak/.test(layoutId)?layoutId:'dvorak';
+  const chars=[...s].filter(c=>!/\s/.test(c));
+  let best=layoutId,bestN=-1;
+  for(const id of[layoutId,...LAYOUT_ORDER]){
+    const L=LAYOUTS[id];
+    if(!L||L.group==='drawn')continue;
+    const faces=layoutFaces(id);
+    let n=0;
+    for(const c of chars){
+      if(L.map[c])n+=2;
+      else if(faces.has(faceFor(c)))n+=1;
+    }
+    if(n>bestN){best=id;bestN=n;}
+  }
+  return best;
 }
 function autoRestoreLayout(){
   if(!autoHome)return;
@@ -2806,9 +2845,10 @@ function autoStart(text,name){
   });
 }
 function autoBegin(text,name){
-  if(autoEnglish(text)&&!/^dvorak/.test(layoutId)){
+  const want=autoLayoutFor(text);
+  if(want!==layoutId){
     if(!autoHome)autoHome=layoutId;
-    setLayout('dvorak',true);
+    setLayout(want,true);
   }
   const c=autoCompile(text,cursorRow,cursorCol);
   if(!c.acts.length){

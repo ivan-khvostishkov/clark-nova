@@ -171,10 +171,12 @@ from, then **Type now**:
 
 Esc closes the dialog; Enter types now (Ctrl+Enter from inside the text).
 
-- **English is typed on Dvorak.** A text whose letters are all Latin is typed on
-  the Dvorak board, the typist's fastest: it puts the Dvorak layout in for the run
-  and yours back when it is done or you stop it. A reload in the meantime still
-  finds yours.
+- **It types on the layout the text is written for.** The typist puts in the
+  layout that carries most of the text — Greek on the Greek keys, Arabic on the
+  Arabic, Devanagari on the Sanskrit — so the keys it strikes light up, and puts
+  yours back when it is done or you stop it. A text whose letters are all Latin
+  goes on Dvorak, the typist's fastest board. A reload in the meantime still finds
+  yours.
 
 - It **types rather than draws**: every character goes through the same strike as
   a key press, so it is bound by the same carriage — ink build-up, the bell at
