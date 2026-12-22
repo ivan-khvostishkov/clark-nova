@@ -160,14 +160,19 @@ from, then **Type now**:
 1. **From the shelf** — a test page for every layout (the one in the machine is
    picked to begin with) or a piece of old writing from the archive, with a
    **Download** button for the plain text file itself.
-2. **Type it here** — a text typed or pasted into the dialog.
-3. **From a file** — a `.txt` of your own, from a given line (1 to begin with)
+2. **From a file** — a `.txt` of your own, from a given line (1 to begin with)
    for a given number of lines (as many as fit on an empty sheet: 44 upright,
-   30 sideways).
-4. **A.I. mode** — the operator's assistant answers on the sheet, under its name
-   and the time, then the carriage goes down for the human operator's line,
-   stamped with the time it is begun, and leaves you a line below it to answer
-   on. For now the answer says what can be said about A.I. mode today.
+   30 sideways). Typed as it is, like the shelf.
+3. **As the operator** — your own words, typed or pasted into the dialog, under
+   `[HUMAN OPERATOR] * Tue, 22 Dec 2026, 07:22` (the time you press Type now)
+   and an empty line.
+4. **A.I. mode** — the operator's assistant answers under
+   `[OPERATOR'S ASSISTANT]` and the time, then the typist heads the next turn
+   `[HUMAN OPERATOR]`, stamped with the time the carriage reaches it, for you to
+   answer under. For now the answer says what can be said about A.I. mode today.
+
+The exchange starts wherever you have put the carriage. Every turn of it ends
+with an empty line, and the carriage waits on the line below.
 
 Esc closes the dialog; Enter types now (Ctrl+Enter from inside the text).
 
