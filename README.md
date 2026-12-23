@@ -168,8 +168,9 @@ knobs still sit between them.
   badge on the bottom lever counts the sheets on the pile, and the next pull-out
   saves them all at once, each its own PNG: the pile in the order it was laid,
   then the sheet in the machine. The typist piles sheets the same way when
-  a run reaches the bottom margin. The pile is only in memory: reload the page
-  and it is gone, like a page with coffee spilt on it — paper has no backup
+  a run reaches the bottom margin. Pulling out saves copies and keeps the pile,
+  as it keeps the sheet in the machine. The pile is only in memory: reload the
+  page and it is gone (the way to start afresh), like a page with coffee spilt on it — paper has no backup
   unless you make copies yourself.
 - **Pull the page out** (bottom lever) — save the sheet as a 2480 × 3508 PNG. A
   page that was fed in is offered back under the name it came in under, so a form
