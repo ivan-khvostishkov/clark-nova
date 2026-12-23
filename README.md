@@ -355,7 +355,9 @@ margin release · ↑ ↓ = roll the platen · scroll = zoom · drag = pan
 again; while it is open nothing types. ← → move between the tabs, ↓ goes down
 into the open tab, the arrows move between its buttons as they stand on screen
 (↑ from the top row returns to the tabs), and Enter presses. Enter on a layout
-fits it and closes the dialog: Esc, ↓, the arrows, Enter.
+fits it and closes the dialog: Esc, ↓, the arrows, Enter. **Shift+Esc** opens the
+typist's dialog on the Turing machine tab, ready to type the operator's turn into.
+A Shift held when a dialog opens is let go, so it is not left stuck down.
 
 **Mobile** — tap keys to type · hold Shift and tap for uppercase · ▲ ▼ = roll the
 platen · pinch = zoom · drag = pan

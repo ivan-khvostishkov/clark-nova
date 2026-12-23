@@ -294,7 +294,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <input type="file" id="load-bg-input" accept="image/*" style="display:none">
 <!-- Opened by the typist on the right roll bar. -->
 <input type="file" id="load-txt-input" accept=".txt,.text,.md,text/plain" style="display:none">
-<div id="nameplate"><span class="np-plate" onclick="document.getElementById('info-popup').style.display='flex'"><span class="np-screw"></span><span class="np-text">Clark Nova</span><span class="np-screw"></span></span></div>
+<div id="nameplate"><span class="np-plate" id="np-plate" onclick="document.getElementById('info-popup').style.display='flex'"><span class="np-screw"></span><span class="np-text">Clark Nova</span><span class="np-screw"></span></span></div>
 <div id="info-popup" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:9999;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px 0" onclick="this.style.display='none'">
 <div class="help-box" onclick="event.stopPropagation()">
 <button class="help-x" onclick="document.getElementById('info-popup').style.display='none'" title="Close">&#x2715;</button>
@@ -312,7 +312,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-sec"><b>Keyboard:</b> Each layout puts its own characters on the keys &mdash; on screen and on your physical keyboard alike, by key position, whatever your system layout is &mdash; and the typist strikes whatever any of them has (see below). The sheet stays in the platen when you swap, so one page can carry more than one script.<span class="help-blk"><b>Greek, Hebrew, Arabic, Georgian:</b> the four old alphabets still written today, on the keys of their own typewriters. Hebrew and Arabic machines run right to left: the carriage starts at the right margin and the bell rings near the left. An Arabic key strikes its letter's joining shape, and on shift its ending shape; the machine joins it to the letter before when that one reaches forward. Greek accents and Hebrew vowel points are marks: BS, then the mark, as on the old machines. The typist turns the carriage round for each line by its first letter, and strikes a number in a Hebrew or Arabic line from its last digit, as a typist did.</span><span class="help-blk"><b>One hand:</b> Dvorak left hand and Dvorak right hand pull the whole alphabet over to one side of the board, the commonest letters onto that hand's home row &mdash; on a phone, all of it within reach of the thumb of the hand that holds it.</span><span class="help-blk"><b>Before 1917:</b> Russian (&#1049;&#1030;&#1059;&#1050;&#1045;&#1053;) is the pre-reform typewriter &mdash; &#1030; where &#1062; is now, &#1062; and &#1069; up in the digit row, &#1122; beside &#1063;. It has no 1, 3 or 0: strike &#1030;, &#1047; and &#1054;, as typists did, and the typist does it for you.</span><span class="help-blk"><b>Ancient scripts:</b> Sanskrit in Devanagari, Cuneiform, Egyptian Hieroglyphs, Linear A and Linear B &mdash; each with its own face, and every sign of its Unicode block can come off the platen from a file even where no key carries it. A Devanagari vowel sign strikes and moves on like any key: to set one over its letter, press BS first &mdash; the typist does the same.</span><span class="help-blk"><b>Beyond Unicode:</b> Quenya in the tengwar, the script of the Voynich manuscript, and a script in the manner of the Codex Seraphinianus. Unicode has no characters for them, so no text file can hold them and the typist can never type them &mdash; only your hands can. The slugs are drawn by the machine itself, stroke by stroke.</span></div>
 </div>
 <div class="help-pane" data-pane="typing">
-<div class="help-sec"><b>Desktop:</b> Type with keyboard &mdash; keys light up. Shift = hold Shift | Lock = Shift+LCtrl | Enter = CR | BS = move left (no erase) | Tab = next stop | RCtrl = margin release | &uarr;&darr; = roll paper | Scroll = zoom | Drag = pan | Esc = open/close this dialog: &larr;&rarr; tabs, &darr; into a tab, arrows to move, Enter to press (a layout fits it and closes)</div>
+<div class="help-sec"><b>Desktop:</b> Type with keyboard &mdash; keys light up. Shift = hold Shift | Lock = Shift+LCtrl | Enter = CR | BS = move left (no erase) | Tab = next stop | RCtrl = margin release | &uarr;&darr; = roll paper | Scroll = zoom | Drag = pan | Shift+Esc = the typist's Turing machine | Esc = open/close this dialog: &larr;&rarr; tabs, &darr; into a tab, arrows to move, Enter to press (a layout fits it and closes)</div>
 <div class="help-sec"><b>Mobile:</b> Tap keys to type | Pinch = zoom | Drag = pan | Hold Shift + tap key = uppercase | &#9650;&#9660; = roll paper</div>
 <div class="help-sec"><b>Rules:</b> Characters are permanent (ink). BS moves cursor back for overstriking. Bell at col <span class="hp-bell">63</span>. Margin stop at <span class="hp-stop">71</span> &mdash; press MR to continue. Hard stop at <span class="hp-hard">80</span> (prints in place). Reload = fresh sheet.</div>
 </div>
@@ -1581,7 +1581,9 @@ function handleKeyDown(e){
   if(typistOpen()){typistKey(e);return;}
   if(feedOpen()){feedKey(e);return;}
   if(e.repeat)return;
-  if(c==='Escape'&&!autoRunning){openHelp();e.preventDefault();return;}
+  // Esc opens the Clark Nova dialog; Shift+Esc the typist's, on the Turing
+  // machine tab.
+  if(c==='Escape'&&!autoRunning){if(e.shiftKey)openTuring();else openHelp();e.preventDefault();return;}
   // The typist holds the keyboard while it works. Any key takes it back — and
   // that key types nothing, so the first thing you press is a stop, never a
   // character landing in the middle of the machine's own line.
@@ -1608,10 +1610,20 @@ function handleKeyDown(e){
   const kd=codeToKey[c];
   if(kd){typeCharacter(isShifted()?kd.u:kd.l);hlK(c,1);e.preventDefault();}
 }
+// A dialog takes the keyboard while a Shift may still be held (Shift+Esc, or a
+// hand on Shift when a lever is pressed): its release would then go to the
+// dialog, and the machine would go on thinking Shift is down. So a held Shift
+// is let go as a dialog opens, the key unlit. A Shift Lock stays locked.
+function releaseHeldShift(){
+  shiftJustLocked=false;
+  if(!shiftHeld)return;
+  shiftHeld=false;
+  ['ShiftLeft','ShiftRight'].forEach(k=>{hlK(k,0);const el=keyElements[k];if(el)el.classList.remove('pressed');});
+}
 function handleKeyUp(e){const c=e.code;
   // A dialog has the keyboard: a key let go there (the Shift of a system
   // layout switch, say) is no key of the machine's, and makes no sound.
-  if(helpOpen()||typistOpen()||feedOpen()){if(c==='ShiftLeft'||c==='ShiftRight')shiftHeld=false;return;}
+  if(helpOpen()||typistOpen()||feedOpen()){if(c==='ShiftLeft'||c==='ShiftRight'){shiftHeld=false;hlK(c,0);}return;}
   if(c==='ShiftLeft'||c==='ShiftRight'){
     shiftHeld=false;
     if(shiftJustLocked){shiftJustLocked=false;hlK(c,0);return;}
@@ -2219,6 +2231,7 @@ const pile=[];            // {blob,name}: sheets waiting to come out
 let feedPile=false;       // the box as it stood when an image was asked for
 function feedOpen(){return feedPop.style.display!=='none';}
 function openFeed(){
+  releaseHeldShift();
   try{document.getElementById('fd-pile').checked=localStorage.getItem(PILE_STORE)==='1';}catch(e){}
   feedPop.style.display='flex';
   document.getElementById('fd-empty').focus();
@@ -3176,7 +3189,18 @@ tsShelf.addEventListener('change',tsShelfChanged);
 // carriage further down: a run that reaches the bottom margin piles the sheet
 // and carries on on a fresh one.
 function tsLinesDefault(){return (ROWS-TOP_CELLS)-INITIAL_ROW+1;}
+// The typist's dialog on the Turing machine tab (Shift+Esc), its own mode
+// picked if one of the two is, Operator mode otherwise, ready to type into.
+function openTuring(){
+  openTypist();
+  const pane=tsPop.querySelector('.ts-pane[data-tspane="turing"]');
+  const cur=tsPop.querySelector('input[name="ts-src"]:checked');
+  if(!cur||!pane.contains(cur))tsPick('text');else tsShowTab('turing');
+  if(tsSrc()==='text')document.getElementById('ts-text').focus();
+  else{const r=tsPop.querySelector('input[name="ts-src"]:checked');if(r)r.focus();}
+}
 function openTypist(){
+  releaseHeldShift();
   // The test page of the layout in the machine is what is on offer, unless the
   // operator has picked something else since the layout was last changed.
   if(tsLayout!==layoutId){
@@ -3783,7 +3807,9 @@ function showTab(tab){
 // Esc, ↓, →, Enter swaps the basket without touching the mouse.
 const helpPop=document.getElementById('info-popup');
 function helpOpen(){return helpPop.style.display!=='none';}
+document.getElementById('np-plate').addEventListener('click',releaseHeldShift);
 function openHelp(){
+  releaseHeldShift();
   helpPop.style.display='flex';
   const t=document.querySelector('.help-tab.on');if(t)t.focus();
 }
