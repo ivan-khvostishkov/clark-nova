@@ -62,10 +62,13 @@ print, post.
   the same character twice does not land identically twice: the letter gets heavier
   and rougher, the way a real slug loads the paper. Each glyph also prints with a
   slight bleed under it.
-- **The machine's own keyboard**, not the OS layout: `½ ¼ ¢ @`, `"` on shift-2,
-  no separate number pad, no autocorrect, no dead keys.
+- **The machine's own keyboard**, not the OS layout: the Clark Nova layout is the
+  keyboard of a real 1956 Royal Quiet De Luxe — `½ ¼ ¢ @`, `"` on shift-2, no
+  separate number pad, no autocorrect, no dead keys. The name and the spirit come
+  from *Naked Lunch*; the keys come from the Royal.
 - **Swappable type baskets.** The keyboard can be switched on the Layout tab
-  of the About dialog. Twenty layouts in three groups. Typewriters: **Clark Nova** (the original),
+  of the About dialog; with any basket but the Clark Nova one in the machine, its
+  name is engraved in the pad under the space bar. Twenty layouts in three groups. Typewriters: **Clark Nova** (the original),
   **US English**, **Dvorak**, **Dvorak left hand**, **Dvorak right hand**,
   **German** (QWERTZ), **Russian (ЙЦУКЕН)** and, for fun, **Russian (ЙІУКЕН,
   pre-1917)** — the typewriter before the spelling reform, with І, Ѣ, Ц and Э

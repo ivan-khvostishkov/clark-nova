@@ -301,6 +301,7 @@ pointer-events:none;opacity:0;transition:opacity .25s;z-index:50}
 <div class="help-head">
 <div class="help-title">Clark Nova</div>
 <div class="help-sub">Typewriter by NoSocial.Net and Ivan Khvostishkov</div>
+<div class="help-sub">Named after the talking typewriter of Cronenberg's <i>Naked Lunch</i>; its keyboard is a real one, a 1956 Royal Quiet De Luxe.</div>
 <div><a class="help-link" href="mailto:clarknova@nosocial.net">clarknova@nosocial.net</a></div>
 <div id="app-version"></div>
 </div>
@@ -1802,6 +1803,14 @@ function buildKB(){
   spKey.style.flex='0 0 38%';spKey.style.maxWidth='38%'; // overrides mkS width
   kb.appendChild(r5);r5.appendChild(spKey);
   keyboardArea.innerHTML='';keyboardArea.appendChild(kb);
+  // The layout's name, engraved in the pad under the space bar, as a maker's
+  // name is stamped into the metal: only when the basket in the machine is not
+  // the machine's own.
+  if(layoutId!=='clarknova'){
+    const g=document.createElement('div');g.id='kb-engrave';g.setAttribute('aria-hidden','true');
+    g.textContent=LAYOUTS[layoutId].name;
+    keyboardArea.appendChild(g);
+  }
 }
 function mkR(){const d=document.createElement('div');d.className='kb-row';return d;}
 function mkC(kd){
@@ -3930,7 +3939,14 @@ transition:background .3s;-webkit-tap-highlight-color:transparent}
 /* Keyboard - fills width on mobile; height comes from kbMetrics() in JS */
 #keyboard-area{background:#5ab4ac;display:flex;align-items:flex-start;
 justify-content:center;padding:var(--kb-pad-top) var(--kb-pad-x) var(--kb-pad-bottom);
-flex-shrink:0;border-top:3px solid #3d8c85;transition:background .3s,border-color .3s}
+flex-shrink:0;border-top:3px solid #3d8c85;transition:background .3s,border-color .3s;position:relative}
+/* Engraved: the letters a shade darker than the pad, lit along their lower
+   edge as a cut in metal catches the light. */
+#kb-engrave{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + max(4px,(var(--kb-pad-bottom) - 15px)/2));
+text-align:center;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+font-family:'EB Garamond',Georgia,serif;font-style:italic;font-weight:700;font-size:13px;line-height:15px;
+letter-spacing:2px;color:#3f8f88;text-shadow:0 1px 0 rgba(255,255,255,0.32),0 -1px 0 rgba(0,40,36,0.28)}
+body.auto-typing #kb-engrave{color:#808584}
 /* The typist has the keyboard: the pad drains from teal to grey for as long as it
    is typing, and comes back the moment a key press takes the machine over. The
    grey is the same lightness as the teal, so only the colour reads as off. */
